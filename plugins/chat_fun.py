@@ -115,7 +115,7 @@ def _match_key(text: str):
         return "whoami"
     if any(w in t for w in ("ott","release","trailer","എപ്പോൾ വരും","eppol varum")):
         return "filmq"
-    chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","para","പറ","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","etha","ഏതാ","ullathu","ഉള്ളത്","aara","aaraa","ആരാ","aaranu","ആരാണ്","chakare","ചക്കരേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
+    chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","para","പറ","parayedi","parayeda","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","etha","ഏതാ","ullathu","ഉള്ളത്","aara","aaraa","ആരാ","aaranu","ആരാണ്","chakare","ചക്കരേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
     words = t.replace("?"," ").replace("!"," ").split()
     if words and len(words) <= 4 and any(w in chat_words for w in words):
         return "generic"
@@ -203,12 +203,15 @@ def _ai_sync(text: str):
     )
     try:
         r = requests.post(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent",
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent",
             headers={"x-goog-api-key": key, "Content-Type": "application/json"},
             json={"contents": [{"parts": [{"text": prompt}]}],
                   "generationConfig": {"maxOutputTokens": 220, "temperature": 0.7}},
             timeout=20,
         )
+        if r.status_code != 200:
+            print("[chat_fun] Gemini", r.status_code, r.text[:300], flush=True)
+            return None
         data = r.json()
         return data["candidates"][0]["content"]["parts"][0]["text"].strip()[:900]
     except Exception:
