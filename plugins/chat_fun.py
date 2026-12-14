@@ -109,7 +109,7 @@ BOT_USERNAME = "rrk_movies_autobot"
 
 def _match_key(text: str):
     t = re.sub(r"(.)\1{2,}", r"\1\1", text.strip().lower())
-    if "owner" in t or "ഉടമസ്ഥൻ" in t or "undakkiyath" in t or "muthalayi" in t or "number" in t or "phone" in t or "ഉണ്ടാക്കിയത്" in t or "creator" in t or "made you" in t:
+    if "owner" in t or "ഉടമസ്ഥൻ" in t or "undakkiyath" in t or "boss" in t or "number" in t or "phone" in t or "ഉണ്ടാക്കിയത്" in t or "creator" in t or "made you" in t:
         return "owner"
     if t.rstrip("?!. ") in ("nee etha","nee aara","nee ara","നീ ഏതാ","നീ ആരാ","who are you","entha nee","എന്താ നീ"):
         return "whoami"
@@ -175,7 +175,7 @@ async def funny_chat(client: Client, message: Message):
             reply = ai
     try:
         markup = None
-        if "മുതലാളി" in reply or key == "owner":
+        if "ബോസ്" in reply or key == "owner":
             markup = InlineKeyboardMarkup([[InlineKeyboardButton("💬 Rajeesh-നോട് ചോദിക്കൂ", url="https://wa.me/971562769519")]])
         await message.reply_text(reply, quote=True, reply_markup=markup)
     except Exception:
@@ -187,7 +187,7 @@ def _is_question(text: str) -> bool:
     t = text.lower()
     if "?" in text:
         return True
-    qwords = ("ninakku","enikku","ninte","ente","venam","thaa","tharu","paranju","ariyumo","cheyyumo","pattumo","ullathu","kittanam","nerittu","muthalayi","etha","aara","entha","evide","eppol","enthina","aano","alle","undo","aayo","varumo","kittumo","parayu","ഏതാ","ആരാ","എന്താ","എവിടെ","എപ്പോൾ","ഉണ്ടോ","ആയോ","what","when","where","who","why","how")
+    qwords = ("ninakku","enikku","ninte","ente","venam","thaa","tharu","paranju","ariyumo","cheyyumo","pattumo","ullathu","kittanam","nerittu","boss","etha","aara","entha","evide","eppol","enthina","aano","alle","undo","aayo","varumo","kittumo","parayu","ഏതാ","ആരാ","എന്താ","എവിടെ","എപ്പോൾ","ഉണ്ടോ","ആയോ","what","when","where","who","why","how")
     return any(w in t.split() for w in qwords)
 
 
@@ -198,7 +198,7 @@ def _ai_sync(text: str):
     prompt = (
         "You are RRK Movies Telegram bot, owner name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, phone +971562769519. "
         "Answer briefly in Malayalam script, playful friendly tone, no bad words. "
-        "For film/OTT/release questions answer what you know; if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ മുതലാളി Rajeesh-നോട് ചോദിക്കൂ. "
+        "For film/OTT/release questions answer what you know; if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
         "Do not provide movie download links. Question: " + text
     )
     try:
