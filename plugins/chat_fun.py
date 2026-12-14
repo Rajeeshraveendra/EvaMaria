@@ -109,7 +109,7 @@ BOT_USERNAME = "rrk_movies_autobot"
 
 def _match_key(text: str):
     t = text.strip().lower()
-    if "owner" in t or "ഉടമസ്ഥൻ" in t or "undakkiyath" in t or "ഉണ്ടാക്കിയത്" in t or "creator" in t or "made you" in t:
+    if "owner" in t or "ഉടമസ്ഥൻ" in t or "undakkiyath" in t or "muthalayi" in t or "number" in t or "phone" in t or "ഉണ്ടാക്കിയത്" in t or "creator" in t or "made you" in t:
         return "owner"
     if t.rstrip("?!. ") in ("nee etha","nee aara","nee ara","നീ ഏതാ","നീ ആരാ","who are you","entha nee","എന്താ നീ"):
         return "whoami"
@@ -193,7 +193,7 @@ def _ai_sync(text: str):
     if not key:
         return None
     prompt = (
-        "You are RRK Movies Telegram bot, owner Rajeesh Raveendra Kamballur. "
+        "You are RRK Movies Telegram bot, owner Rajeesh Raveendra Kamballur, phone +971562769519. "
         "Answer briefly in Malayalam script, playful friendly tone, no bad words. "
         "For film/OTT/release questions answer what you know; if unsure say film name ayachal OTT details nokkam. "
         "Do not provide movie download links. Question: " + text
