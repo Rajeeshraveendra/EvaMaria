@@ -70,8 +70,8 @@ REPLIES = {
         "ഞാനോ? നിന്റെ സ്വന്തം RRK bot മുത്തേ! 🥰",
     ],
     "owner": [
-        "എന്റെ owner Rajeesh Raveendra Kamballur ആണ് ചക്കരേ! 😎🎬",
-        "Owner ആരാണെന്നോ? Rajeesh Raveendra Kamballur മുത്തേ! 🥰",
+        "എന്റെ owner Rajeesh Raveendra Kamballur ആണ് ചക്കരേ! 😎🎬\n📞 +971562769519",
+        "Owner ആരാണെന്നോ? Rajeesh Raveendra Kamballur മുത്തേ! 🥰\n📞 +971562769519",
     ],
     "generic": [
         "ഹ്മ്, രസകരം ചക്കരേ! 😄 സിനിമയുടെ പേര് പറഞ്ഞാൽ ഞാൻ നോക്കാം 🎬",
