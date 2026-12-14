@@ -105,6 +105,10 @@ def _match_key(text: str):
         return "owner"
     if t.rstrip("?!. ") in ("nee etha","nee aara","nee ara","നീ ഏതാ","നീ ആരാ","who are you","entha nee","എന്താ നീ"):
         return "whoami"
+    chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","chakare","ചക്കരേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
+    words = t.replace("?"," ").replace("!"," ").split()
+    if words and len(words) <= 4 and any(w in chat_words for w in words):
+        return "generic"
     for key, pat in _COMPILED:
         if pat.match(t):
             return key
