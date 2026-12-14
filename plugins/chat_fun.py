@@ -65,6 +65,10 @@ REPLIES = {
         "എന്തുകൊണ്ടാണ് bot എപ്പോഴും happy? 😎 കാരണം അവന് popcorn സൗജന്യമാണ്! 🍿",
         "ചക്കരേ, ഞാൻ ഒരു സിനിമയായിരുന്നെങ്കിൽ പേര് 'RRK: The Happy Bot' എന്നാകുമായിരുന്നു! 🎬😄",
     ],
+    "owner": [
+        "എന്റെ owner Rajeesh Raveendra Kamballur ആണ് ചക്കരേ! 😎🎬",
+        "Owner ആരാണെന്നോ? Rajeesh Raveendra Kamballur മുത്തേ! 🥰",
+    ],
     "generic": [
         "ഹ്മ്, രസകരം ചക്കരേ! 😄 സിനിമയുടെ പേര് പറഞ്ഞാൽ ഞാൻ നോക്കാം 🎬",
         "കേട്ടു മുത്തേ! 😎 ഇനി ഒരു സിനിമ ആകാമോ? 🍿",
@@ -83,6 +87,7 @@ TRIGGERS = [
     ("love", r"^(i\s*love\s*you|love\s*you|സ്നേഹിക്കുന്നു)[\s!.❤️🥰]*$"),
     ("joke", r"^(joke|തമാശ|ഒരു\s*തമാശ|tell\s*a\s*joke)[\s!.😄]*$"),
     ("greet", r"^(hi+|hello+|hey|hai|ഹായ്|ഹലോ|നമസ്കാരം|namaskaram)[\s!.👋😊]*$"),
+    ("owner", r"^(owner|who is (the )?owner|owner aaranu|owner ആരാണ്|ഉടമസ്ഥൻ ആരാണ്|ആരാണ് owner)[\s?!.😎]*$"),
     ("botname", r"^(rrk|bot|ബോട്ട്|rrk\s*bot|@rrk_movies_autobot)[\s!.😎]*$"),
 ]
 _COMPILED = [(key, re.compile(pat, re.IGNORECASE)) for key, pat in TRIGGERS]
@@ -92,6 +97,8 @@ BOT_USERNAME = "rrk_movies_autobot"
 
 def _match_key(text: str):
     t = text.strip().lower()
+    if "owner" in t or "ഉടമസ്ഥൻ" in t:
+        return "owner"
     for key, pat in _COMPILED:
         if pat.match(t):
             return key
