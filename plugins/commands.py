@@ -59,7 +59,7 @@ async def send_completion_message(client, user_id, audio=False):
     success_txt = (
         "✨ ━━━━━━━━━━━━━━━━━━━━━━ ✨\n"
         "🍿 <b>ഫയലുകൾ വിജയകരമായി അയച്ചിട്ടുണ്ട്!</b>\n"
-        "<i>Files delivered successfully!</i>\n"
+        "<i>Files delivered successfully!</i> 😄 <i>പോപ്കോൺ എടുത്തോളൂ, ഫോൺ silent ആക്കിക്കോളൂ — ഇനി സിനിമ ആസ്വദിക്കൂ, enjoy the movie!</i>\n"
         "✨ ━━━━━━━━━━━━━━━━━━━━━━ ✨\n\n"
         + ("🎵 <b>താങ്കൾ തിരഞ്ഞ പാട്ട് ഇപ്പോൾ ലഭ്യമാണ്.</b>\n"
            "<i>Your requested song is ready for you.</i>\n\n" if audio else
