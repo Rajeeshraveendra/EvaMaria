@@ -14,8 +14,8 @@ from pyrogram import StopPropagation
 # Spam തടയാൻ: ഒരു chat-ൽ 20 സെക്കൻഡിൽ ഒരിക്കൽ മാത്രം, ഒരു user-ന് 60 സെക്കൻഡ് cooldown
 _chat_last = {}
 _user_last = {}
-CHAT_COOLDOWN = 20
-USER_COOLDOWN = 60
+CHAT_COOLDOWN = 3
+USER_COOLDOWN = 5
 
 REPLIES = {
     "greet": [
