@@ -74,7 +74,7 @@ REPLIES = {
         "ഞാനോ? നിന്റെ സ്വന്തം RRK bot മുത്തേ! 🥰",
     ],
     "owner": [
-        "എന്റെ owner name exactly "Rajeesh Raveendra Kamballur" in English, Malayalam "രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ", never Rajesh ആണ് ചക്കരേ! 😎🎬\n📞 +971562769519",
+        "എന്റെ owner name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh ആണ് ചക്കരേ! 😎🎬\n📞 +971562769519",
         "Owner ആരാണെന്നോ? Rajeesh Raveendra Kamballur മുത്തേ! 🥰\n📞 +971562769519",
     ],
     "filmq": [
@@ -196,7 +196,7 @@ def _ai_sync(text: str):
     if not key:
         return None
     prompt = (
-        "You are RRK Movies Telegram bot, owner name exactly "Rajeesh Raveendra Kamballur" in English, Malayalam "രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ", never Rajesh, phone +971562769519. "
+        "You are RRK Movies Telegram bot, owner name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, phone +971562769519. "
         "Answer briefly in Malayalam script, playful friendly tone, no bad words. "
         "For film/OTT/release questions answer what you know; if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ മുതലാളി Rajeesh-നോട് ചോദിക്കൂ. "
         "Do not provide movie download links. Question: " + text
