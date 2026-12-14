@@ -140,7 +140,7 @@ def _cooldown_ok(chat_id: int, user_id: int) -> bool:
 # Chat വാക്ക് ആണെങ്കിൽ reply ചെയ്ത് നിർത്തും; അല്ലെങ്കിൽ ഒന്നും ചെയ്യില്ല.
 @Client.on_message(
     (filters.group | filters.private) & filters.text & filters.incoming,
-    group=0,
+    group=-1,
 )
 async def funny_chat(client: Client, message: Message):
     text = (message.text or "").strip()
