@@ -65,6 +65,10 @@ REPLIES = {
         "എന്തുകൊണ്ടാണ് bot എപ്പോഴും happy? 😎 കാരണം അവന് popcorn സൗജന്യമാണ്! 🍿",
         "ചക്കരേ, ഞാൻ ഒരു സിനിമയായിരുന്നെങ്കിൽ പേര് 'RRK: The Happy Bot' എന്നാകുമായിരുന്നു! 🎬😄",
     ],
+    "whoami": [
+        "ഞാൻ RRK Movies bot ആണ് ചക്കരേ! 😎 സിനിമയും തമാശയും എന്റെ ജോലി 🎬",
+        "ഞാനോ? നിന്റെ സ്വന്തം RRK bot മുത്തേ! 🥰",
+    ],
     "owner": [
         "എന്റെ owner Rajeesh Raveendra Kamballur ആണ് ചക്കരേ! 😎🎬",
         "Owner ആരാണെന്നോ? Rajeesh Raveendra Kamballur മുത്തേ! 🥰",
@@ -99,6 +103,8 @@ def _match_key(text: str):
     t = text.strip().lower()
     if "owner" in t or "ഉടമസ്ഥൻ" in t:
         return "owner"
+    if t.rstrip("?!. ") in ("nee etha","nee aara","nee ara","നീ ഏതാ","നീ ആരാ","who are you","entha nee","എന്താ നീ"):
+        return "whoami"
     for key, pat in _COMPILED:
         if pat.match(t):
             return key
