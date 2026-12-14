@@ -57,20 +57,10 @@ from plugins.invite import share_row
 async def send_completion_message(client, user_id, audio=False):
     """File ayachu kazhinjal thazhe attractive thank you msg ayakkunnu"""
     success_txt = (
-        "✨ ━━━━━━━━━━━━━━━━━━━━━━ ✨\n"
-        "" + ("🎵" if audio else "🍿") + " <b>ഫയലുകൾ വിജയകരമായി അയച്ചിട്ടുണ്ട്!</b>\n"
-        "<i>Files delivered successfully!</i> " + ("😄 <i>ഹെഡ്‌ഫോൺ എടുത്തോളൂ, volume കൂട്ടിക്കോളൂ — ഇനി പാട്ട് ആസ്വദിക്കൂ, enjoy the song!</i>" if audio else "😄 <i>പോപ്കോൺ എടുത്തോളൂ, ഫോൺ silent ആക്കിക്കോളൂ — ഇനി സിനിമ ആസ്വദിക്കൂ, enjoy the movie!</i>") + "\n"
-        "✨ ━━━━━━━━━━━━━━━━━━━━━━ ✨\n\n"
-        + ("🎵 <b>താങ്കൾ തിരഞ്ഞ പാട്ട് ഇപ്പോൾ ലഭ്യമാണ്.</b>\n"
-           "<i>Your requested song is ready for you.</i>\n\n" if audio else
-           "🎉 <b>താങ്കൾ തിരഞ്ഞ സിനിമയുടെ ഫയലുകൾ ഇപ്പോൾ ലഭ്യമാണ്.</b>\n"
-           "<i>Your requested movie files are ready for you.</i>\n\n") +
-        "💬 <b>താങ്കളുടെ വിലയേറിയ അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും അഡ്മിനെ അറിയിക്കുക.</b>\n"
-        "<i>Feel free to share your valuable feedback and suggestions with the admin.</i>\n\n"
-        "❤️ <b>RRK Movies AutoBot തിരഞ്ഞെടുത്തതിന് നന്ദി!</b>\n"
-        + ("🎧 <b>Happy Listening!</b>\n\n" if audio else "🍿 <b>Happy Watching & Enjoy Your Movie!</b>\n\n") +
-        "📢 <b>കൂടുതൽ പുത്തൻ സിനിമകൾക്കും വിവരങ്ങൾക്കുമായി ഞങ്ങളുടെ ചാനലിൽ അംഗമാകൂ:</b>\n"
-        "<i>Stay tuned to our official channel for latest updates!</i>"
+        ("🎵 <b>പാട്ട് അയച്ചിട്ടുണ്ട് ചക്കരേ!</b> 🎧 Happy Listening!\n" if audio else
+         "🍿 <b>ഫയലുകൾ അയച്ചിട്ടുണ്ട് ചക്കരേ!</b> 🎬 Happy Watching!\n") +
+        "❤️ RRK Movies AutoBot തിരഞ്ഞെടുത്തതിന് നന്ദി!\n"
+        "💬 അഭിപ്രായം Admin-നെ അറിയിക്കൂ, പുതിയ സിനിമകൾക്ക് channel-ൽ join ചെയ്യൂ 📢"
     )
 
     buttons = [
