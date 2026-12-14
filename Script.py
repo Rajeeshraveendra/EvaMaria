@@ -121,7 +121,7 @@ ID - <code>{}</code>
 Name - {}
 """
 
-    SPELL_CHECK_TXT = """❌ <b>സിനിമ കണ്ടെത്താനായില്ല!</b>
+    SPELL_CHECK_TXT = """❌ <b>സിനിമ കണ്ടെത്താനായില്ല!</b> 😅 <i>Ayyo, ee padam hide-and-seek kalikkukayaanu! Spelling kurachu twist aayi poyi, alle? Paravaayilla, namukku sheriyaakkaam.</i>
 
 📌 <b>തിരഞ്ഞത് :</b> <code>{}</code>
 
