@@ -184,7 +184,7 @@ def _is_question(text: str) -> bool:
     t = text.lower()
     if "?" in text:
         return True
-    qwords = ("etha","aara","entha","evide","eppol","enthina","aano","alle","undo","aayo","varumo","kittumo","parayu","ഏതാ","ആരാ","എന്താ","എവിടെ","എപ്പോൾ","ഉണ്ടോ","ആയോ","what","when","where","who","why","how")
+    qwords = ("ninakku","enikku","ninte","ente","venam","thaa","tharu","paranju","ariyumo","cheyyumo","pattumo","ullathu","kittanam","nerittu","muthalayi","etha","aara","entha","evide","eppol","enthina","aano","alle","undo","aayo","varumo","kittumo","parayu","ഏതാ","ആരാ","എന്താ","എവിടെ","എപ്പോൾ","ഉണ്ടോ","ആയോ","what","when","where","who","why","how")
     return any(w in t.split() for w in qwords)
 
 
