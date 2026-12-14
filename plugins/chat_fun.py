@@ -2,9 +2,13 @@
 # Bot-നോട് സംസാരിക്കുന്ന പോലെ തോന്നാൻ ചെറിയ playful replies.
 # Movie search code തൊടുന്നില്ല: chat വാക്കുകൾ മാത്രം പിടിച്ച് reply ചെയ്ത്
 # StopPropagation ഇടുന്നു, അല്ലാത്ത message-കൾ search-ലേക്ക് പോകും.
+import asyncio
+import os
 import random
 import re
 import time
+
+import requests
 
 from pyrogram import Client, filters
 from pyrogram.handlers import MessageHandler  # noqa: F401  (plugin load sanity)
@@ -156,16 +160,57 @@ async def funny_chat(client: Client, message: Message):
         # Mention മാത്രം ഉള്ള ചെറിയ message-കൾക്ക് മാത്രം (movie search തടയാതിരിക്കാൻ)
         if (mentioned or replied_to_bot) and len(text) <= 60:
             key = "generic"
+        elif _is_question(text):
+            key = "generic"
         else:
             return
 
     if not _cooldown_ok(message.chat.id, message.from_user.id):
         raise StopPropagation  # spam ആകാതിരിക്കാൻ, search-ലേക്കും വിടില്ല
 
-    name = message.from_user.first_name or "ചക്കരേ"
     reply = random.choice(REPLIES[key])
+    if key in ("filmq", "generic"):
+        ai = await _ai_answer(text)
+        if ai:
+            reply = ai
     try:
         await message.reply_text(reply, quote=True)
     except Exception:
         pass
     raise StopPropagation
+
+
+def _is_question(text: str) -> bool:
+    t = text.lower()
+    if "?" in text:
+        return True
+    qwords = ("etha","aara","entha","evide","eppol","enthina","aano","alle","undo","aayo","varumo","kittumo","parayu","ഏതാ","ആരാ","എന്താ","എവിടെ","എപ്പോൾ","ഉണ്ടോ","ആയോ","what","when","where","who","why","how")
+    return any(w in t.split() for w in qwords)
+
+
+def _ai_sync(text: str):
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        return None
+    prompt = (
+        "You are RRK Movies Telegram bot, owner Rajeesh Raveendra Kamballur. "
+        "Answer briefly in Malayalam script, playful friendly tone, no bad words. "
+        "For film/OTT/release questions answer what you know; if unsure say film name ayachal OTT details nokkam. "
+        "Do not provide movie download links. Question: " + text
+    )
+    try:
+        r = requests.post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent",
+            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+            json={"contents": [{"parts": [{"text": prompt}]}],
+                  "generationConfig": {"maxOutputTokens": 220, "temperature": 0.7}},
+            timeout=20,
+        )
+        data = r.json()
+        return data["candidates"][0]["content"]["parts"][0]["text"].strip()[:900]
+    except Exception:
+        return None
+
+
+async def _ai_answer(text: str):
+    return await asyncio.to_thread(_ai_sync, text)
