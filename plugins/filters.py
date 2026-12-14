@@ -543,7 +543,7 @@ async def give_filter(client, message):
             [InlineKeyboardButton("🔍 Search Google", url=f"https://www.google.com/search?q={urllib.parse.quote(text)}+movie")],
         ]
         err_text = (
-            f"❌ <b>സിനിമ കണ്ടെത്താനായില്ല / Movie Not Found!</b>\n😅 <i>Ayyo, ee padam hide-and-seek kalikkukayaanu — kandupidikkaan pattiyilla, sorry boss! Popcorn ready aakki veendum try cheyyu.</i>\n\n"
+            f"❌ <b>സിനിമ കണ്ടെത്താനായില്ല / Movie Not Found!</b>\n😅 <i>അയ്യോ, ഈ പടം hide-and-seek കളിക്കുകയാണ് — കണ്ടുപിടിക്കാൻ പറ്റിയില്ല, sorry boss! പോപ്കോൺ റെഡിയാക്കി വീണ്ടും try ചെയ്യൂ.</i>\n\n"
             f"👋 <b>ഹലോ {user_mention} 🙏,</b>\n"
             f"📌 <b>താങ്കൾ തിരഞ്ഞത് / Your Query:</b> <code>{text}</code>\n\n"
             f"💡 <i>ദയവായി ശരിയായ സ്പെല്ലിംഗ് പരിശോധിച്ച് വീണ്ടും അയക്കുക.</i>\n"
