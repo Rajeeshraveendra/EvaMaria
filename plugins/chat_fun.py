@@ -1,0 +1,148 @@
+# RRK Movies - Funny Chat Replies (free, no AI API)
+# Bot-നോട് സംസാരിക്കുന്ന പോലെ തോന്നാൻ ചെറിയ playful replies.
+# Movie search code തൊടുന്നില്ല: chat വാക്കുകൾ മാത്രം പിടിച്ച് reply ചെയ്ത്
+# StopPropagation ഇടുന്നു, അല്ലാത്ത message-കൾ search-ലേക്ക് പോകും.
+import random
+import re
+import time
+
+from pyrogram import Client, filters
+from pyrogram.handlers import MessageHandler  # noqa: F401  (plugin load sanity)
+from pyrogram.types import Message
+from pyrogram import StopPropagation
+
+# Spam തടയാൻ: ഒരു chat-ൽ 20 സെക്കൻഡിൽ ഒരിക്കൽ മാത്രം, ഒരു user-ന് 60 സെക്കൻഡ് cooldown
+_chat_last = {}
+_user_last = {}
+CHAT_COOLDOWN = 20
+USER_COOLDOWN = 60
+
+REPLIES = {
+    "greet": [
+        "ഹായ് ചക്കരേ! 😎 RRK Movies-ലേക്ക് സ്വാഗതം, popcorn ready ആണോ? 🍿",
+        "ഹലോ ഹലോ! 🎬 ഞാൻ ഇവിടെത്തന്നെയുണ്ട്, സിനിമയുടെ പേര് പറഞ്ഞാൽ മതി!",
+        "ഹായ് മുത്തേ! 😄 ഇന്ന് ഏത് സിനിമയാണ് മനസ്സിൽ?",
+        "Hello hello! 👋 ചായ കുടിച്ചോ? ഇനി ഒരു സിനിമ ആകാം 🍿",
+        "ഹായ്! 😎 ഞാൻ ഉറങ്ങിയിട്ടില്ല, നിങ്ങളെ കാത്തിരിക്കുകയായിരുന്നു!",
+    ],
+    "morning": [
+        "സുപ്രഭാതം ചക്കരേ! ☀️ നല്ലൊരു ദിവസം, നല്ലൊരു സിനിമ — രണ്ടും ആകട്ടെ! 🎬",
+        "Good Morning! 🌅 ചായയും സിനിമയും, perfect combo അല്ലേ? ☕🍿",
+        "സുപ്രഭാതം! 😄 ഇന്നത്തെ ആദ്യത്തെ സിനിമ ഏതാണ്?",
+    ],
+    "night": [
+        "ശുഭരാത്രി ചക്കരേ! 🌙 സ്വപ്നത്തിൽ സിനിമ കാണൂ, നാളെ വീണ്ടും വരൂ! 🎬",
+        "Good Night! 😴 popcorn ബാക്കിയുണ്ടെങ്കിൽ നാളത്തേക്ക് വെക്കൂ 🍿",
+        "ശുഭരാത്രി മുത്തേ! ✨ നാളെ പുതിയ സിനിമകളുമായി കാണാം!",
+    ],
+    "thanks": [
+        "സന്തോഷം ചക്കരേ! 🥰 നിങ്ങൾ happy ആണെങ്കിൽ ഞാനും happy!",
+        "You're welcome! 😎 ഇനിയും സിനിമ വേണമെങ്കിൽ വിളിച്ചാൽ മതി 🎬",
+        "അയ്യോ, thanks ഒന്നും വേണ്ട മുത്തേ! 😄 Enjoy your movie 🍿",
+        "സ്നേഹം മാത്രം! ❤️ RRK Movies എപ്പോഴും നിങ്ങളുടെ കൂടെയുണ്ട്!",
+    ],
+    "howareyou": [
+        "ഞാൻ super ആണ് ചക്കരേ! 😎 നിങ്ങളോ? സിനിമ കണ്ടോ ഇന്ന്?",
+        "കിടിലൻ! 🎬 ദിവസം മുഴുവൻ സിനിമകളുടെ ഇടയിലാണ്, പിന്നെങ്ങനെ മോശമാകും? 😄",
+        "I'm fine, thank you! 🍿 നിങ്ങൾക്ക് ഒരു നല്ല സിനിമ suggest ചെയ്യട്ടെ?",
+    ],
+    "botname": [
+        "വിളിച്ചോ ചക്കരേ? 😎 ഞാൻ RRK Movies bot, സിനിമയുടെ പേര് പറയൂ!",
+        "ഇവിടെയുണ്ട് മുത്തേ! 🎬 എന്ത് വേണം, സിനിമയോ ഒരു തമാശയോ? 😄",
+        "Yes yes, കേൾക്കുന്നുണ്ട്! 👋 popcorn എടുത്ത് ഇരിക്കൂ 🍿",
+    ],
+    "bye": [
+        "പോയിട്ട് വരൂ ചക്കരേ! 👋 നാളെ വീണ്ടും കാണാം 🎬",
+        "Bye bye! 😄 സിനിമ ഓർമ്മ വന്നാൽ നേരെ ഇങ്ങോട്ട് വരൂ!",
+        "ശരി മുത്തേ, take care! ❤️ RRK Movies കാത്തിരിക്കും!",
+    ],
+    "love": [
+        "അയ്യോ ചക്കരേ, ഞാനും സ്നേഹിക്കുന്നു! 🥰 പക്ഷേ ആദ്യം ഒരു സിനിമ കാണാം 🎬",
+        "Love you too! ❤️ ഇനി popcorn പങ്കിടാമോ? 🍿😄",
+    ],
+    "joke": [
+        "ഒരു തമാശ പറയട്ടെ? 😄 സിനിമ തിയേറ്ററിൽ പോയി, ticket എടുക്കാൻ മറന്നു... പിന്നെ RRK-യിൽ വന്നു! 🎬",
+        "എന്തുകൊണ്ടാണ് bot എപ്പോഴും happy? 😎 കാരണം അവന് popcorn സൗജന്യമാണ്! 🍿",
+        "ചക്കരേ, ഞാൻ ഒരു സിനിമയായിരുന്നെങ്കിൽ പേര് 'RRK: The Happy Bot' എന്നാകുമായിരുന്നു! 🎬😄",
+    ],
+    "generic": [
+        "ഹ്മ്, രസകരം ചക്കരേ! 😄 സിനിമയുടെ പേര് പറഞ്ഞാൽ ഞാൻ നോക്കാം 🎬",
+        "കേട്ടു മുത്തേ! 😎 ഇനി ഒരു സിനിമ ആകാമോ? 🍿",
+        "അതെ അതെ! 👋 വേറെ എന്തെങ്കിലും വേണോ, സിനിമയോ തമാശയോ?",
+        "ഞാൻ ഇവിടെയുണ്ട് ചക്കരേ! 🎬 പറയൂ, എന്താണ് പ്ലാൻ?",
+    ],
+}
+
+# കൃത്യമായ chat വാക്കുകൾ മാത്രം (movie പേരുകളുമായി കൂട്ടിമുട്ടാതിരിക്കാൻ)
+TRIGGERS = [
+    ("morning", r"^(good\s*morning|gm|സുപ്രഭാതം|ശുഭദിനം)[\s!.😊🌅☀️]*$"),
+    ("night", r"^(good\s*night|gn|ശുഭരാത്രി|goodnight)[\s!.😴🌙]*$"),
+    ("thanks", r"^(thanks?|thank\s*you|നന്ദി|താങ്ക്സ്|tnx|thnx)[\s!.🙏🥰❤️]*$"),
+    ("howareyou", r"^(how\s*are\s*you|sugamano|sukhamano|സുഖമാണോ|എന്തുണ്ട്|enthundu)[\s?!.😊]*$"),
+    ("bye", r"^(bye|goodbye|പോയിട്ട്\s*വരാം|see\s*you)[\s!.👋]*$"),
+    ("love", r"^(i\s*love\s*you|love\s*you|സ്നേഹിക്കുന്നു)[\s!.❤️🥰]*$"),
+    ("joke", r"^(joke|തമാശ|ഒരു\s*തമാശ|tell\s*a\s*joke)[\s!.😄]*$"),
+    ("greet", r"^(hi+|hello+|hey|hai|ഹായ്|ഹലോ|നമസ്കാരം|namaskaram)[\s!.👋😊]*$"),
+    ("botname", r"^(rrk|bot|ബോട്ട്|rrk\s*bot|@rrk_movies_autobot)[\s!.😎]*$"),
+]
+_COMPILED = [(key, re.compile(pat, re.IGNORECASE)) for key, pat in TRIGGERS]
+
+BOT_USERNAME = "rrk_movies_autobot"
+
+
+def _match_key(text: str):
+    t = text.strip().lower()
+    for key, pat in _COMPILED:
+        if pat.match(t):
+            return key
+    return None
+
+
+def _cooldown_ok(chat_id: int, user_id: int) -> bool:
+    now = time.time()
+    if now - _chat_last.get(chat_id, 0) < CHAT_COOLDOWN:
+        return False
+    if now - _user_last.get(user_id, 0) < USER_COOLDOWN:
+        return False
+    _chat_last[chat_id] = now
+    _user_last[user_id] = now
+    return True
+
+
+# group=0: search handler (group=1) -ന് മുമ്പ് ഓടും.
+# Chat വാക്ക് ആണെങ്കിൽ reply ചെയ്ത് നിർത്തും; അല്ലെങ്കിൽ ഒന്നും ചെയ്യില്ല.
+@Client.on_message(
+    (filters.group | filters.private) & filters.text & filters.incoming,
+    group=0,
+)
+async def funny_chat(client: Client, message: Message):
+    text = (message.text or "").strip()
+    if not text or text.startswith(("/", "!", "#")) or not message.from_user:
+        return
+
+    key = _match_key(text)
+
+    # Bot-നെ mention ചെയ്തോ reply ചെയ്തോ സംസാരിച്ചാൽ generic chat
+    if key is None:
+        mentioned = BOT_USERNAME in text.lower()
+        replied_to_bot = bool(
+            message.reply_to_message
+            and message.reply_to_message.from_user
+            and message.reply_to_message.from_user.is_bot
+        )
+        # Mention മാത്രം ഉള്ള ചെറിയ message-കൾക്ക് മാത്രം (movie search തടയാതിരിക്കാൻ)
+        if (mentioned or replied_to_bot) and len(text) <= 60:
+            key = "generic"
+        else:
+            return
+
+    if not _cooldown_ok(message.chat.id, message.from_user.id):
+        raise StopPropagation  # spam ആകാതിരിക്കാൻ, search-ലേക്കും വിടില്ല
+
+    name = message.from_user.first_name or "ചക്കരേ"
+    reply = random.choice(REPLIES[key])
+    try:
+        await message.reply_text(reply, quote=True)
+    except Exception:
+        pass
+    raise StopPropagation
