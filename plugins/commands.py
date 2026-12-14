@@ -60,7 +60,8 @@ async def send_completion_message(client, user_id, audio=False):
         ("🎵 <b>പാട്ട് അയച്ചിട്ടുണ്ട് സുഹൃത്തേ!</b> 🎧 Happy Listening!\n" if audio else
          "🍿 <b>ഫയലുകൾ അയച്ചിട്ടുണ്ട് സുഹൃത്തേ!</b> 🎬 Happy Watching!\n") +
         "❤️ RRK Movies AutoBot തിരഞ്ഞെടുത്തതിന് നന്ദി!\n"
-        "💬 അഭിപ്രായം Admin-നെ അറിയിക്കൂ, പുതിയ സിനിമകൾക്ക് channel-ൽ join ചെയ്യൂ 📢"
+        "💬 അഭിപ്രായം Admin-നെ അറിയിക്കൂ, പുതിയ സിനിമകൾക്ക് channel-ൽ join ചെയ്യൂ 📢\n"
+        "😊 എന്നോട് chat ചെയ്യാം കേട്ടോ സുഹൃത്തേ, എന്ത് ചോദിച്ചാലും reply തരാം!"
     )
 
     buttons = [
