@@ -1,7 +1,7 @@
 class script(object):
     START_TXT = """🙏 <b>നമസ്കാരം {},</b>
 
-🍿 <b>RRK Movies</b>-ലേക്ക് സ്വാഗതം!
+🍿 <b>RRK Movies</b>-ലേക്ക് സ്വാഗതം! 😄 <i>Popcorn ready aano? Lights off, movie on — show thudangaam!</i>
 തിയറ്റർ പ്രിന്റുകളോട് വിട — ഇവിടെ <b>Full HD</b> സിനിമകൾ മാത്രം. 🎬
 
 ━━━━━━━━━━━━━━━
