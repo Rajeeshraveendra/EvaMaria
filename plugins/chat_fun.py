@@ -108,7 +108,7 @@ BOT_USERNAME = "rrk_movies_autobot"
 
 
 def _match_key(text: str):
-    t = text.strip().lower()
+    t = re.sub(r"(.)\1{2,}", r"\1\1", text.strip().lower())
     if "owner" in t or "ഉടമസ്ഥൻ" in t or "undakkiyath" in t or "muthalayi" in t or "number" in t or "phone" in t or "ഉണ്ടാക്കിയത്" in t or "creator" in t or "made you" in t:
         return "owner"
     if t.rstrip("?!. ") in ("nee etha","nee aara","nee ara","നീ ഏതാ","നീ ആരാ","who are you","entha nee","എന്താ നീ"):
@@ -160,7 +160,7 @@ async def funny_chat(client: Client, message: Message):
         # Mention മാത്രം ഉള്ള ചെറിയ message-കൾക്ക് മാത്രം (movie search തടയാതിരിക്കാൻ)
         if (mentioned or replied_to_bot) and len(text) <= 60:
             key = "generic"
-        elif _is_question(text):
+        elif _is_question(text) or (message.chat.type.name == "PRIVATE" and len(text.split()) >= 2):
             key = "generic"
         else:
             return
