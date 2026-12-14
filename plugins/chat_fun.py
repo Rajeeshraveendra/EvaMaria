@@ -101,11 +101,11 @@ BOT_USERNAME = "rrk_movies_autobot"
 
 def _match_key(text: str):
     t = text.strip().lower()
-    if "owner" in t or "ഉടമസ്ഥൻ" in t:
+    if "owner" in t or "ഉടമസ്ഥൻ" in t or "undakkiyath" in t or "ഉണ്ടാക്കിയത്" in t or "creator" in t or "made you" in t:
         return "owner"
     if t.rstrip("?!. ") in ("nee etha","nee aara","nee ara","നീ ഏതാ","നീ ആരാ","who are you","entha nee","എന്താ നീ"):
         return "whoami"
-    chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","chakare","ചക്കരേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
+    chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","aara","ആരാ","aaranu","ആരാണ്","chakare","ചക്കരേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
     words = t.replace("?"," ").replace("!"," ").split()
     if words and len(words) <= 4 and any(w in chat_words for w in words):
         return "generic"
