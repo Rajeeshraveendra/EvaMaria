@@ -111,7 +111,7 @@ def _match_key(text: str):
         return "whoami"
     if any(w in t for w in ("ott","release","trailer","എപ്പോൾ വരും","eppol varum")):
         return "filmq"
-    chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","aara","ആരാ","aaranu","ആരാണ്","chakare","ചക്കരേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
+    chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","para","പറ","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","etha","ഏതാ","ullathu","ഉള്ളത്","aara","ആരാ","aaranu","ആരാണ്","chakare","ചക്കരേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
     words = t.replace("?"," ").replace("!"," ").split()
     if words and len(words) <= 4 and any(w in chat_words for w in words):
         return "generic"
