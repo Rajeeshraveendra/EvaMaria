@@ -12,7 +12,7 @@ import requests
 
 from pyrogram import Client, filters
 from pyrogram.handlers import MessageHandler  # noqa: F401  (plugin load sanity)
-from pyrogram.types import Message
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 from pyrogram import StopPropagation
 
 # Spam തടയാൻ: ഒരു chat-ൽ 20 സെക്കൻഡിൽ ഒരിക്കൽ മാത്രം, ഒരു user-ന് 60 സെക്കൻഡ് cooldown
@@ -174,7 +174,10 @@ async def funny_chat(client: Client, message: Message):
         if ai:
             reply = ai
     try:
-        await message.reply_text(reply, quote=True)
+        markup = None
+        if "മുതലാളി" in reply or key == "owner":
+            markup = InlineKeyboardMarkup([[InlineKeyboardButton("💬 Rajeesh-നോട് ചോദിക്കൂ", url="https://wa.me/971562769519")]])
+        await message.reply_text(reply, quote=True, reply_markup=markup)
     except Exception:
         pass
     raise StopPropagation
@@ -195,7 +198,7 @@ def _ai_sync(text: str):
     prompt = (
         "You are RRK Movies Telegram bot, owner Rajeesh Raveendra Kamballur, phone +971562769519. "
         "Answer briefly in Malayalam script, playful friendly tone, no bad words. "
-        "For film/OTT/release questions answer what you know; if unsure say film name ayachal OTT details nokkam. "
+        "For film/OTT/release questions answer what you know; if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ മുതലാളി Rajeesh-നോട് ചോദിക്കൂ. "
         "Do not provide movie download links. Question: " + text
     )
     try:
