@@ -169,6 +169,8 @@ async def funny_chat(client: Client, message: Message):
         raise StopPropagation  # spam ആകാതിരിക്കാൻ, search-ലേക്കും വിടില്ല
 
     reply = random.choice(REPLIES[key])
+    if key not in ("filmq", "generic"):
+        reply += "\n\nവേറെ എന്തെങ്കിലും ചോദിക്കാനുണ്ടോ ചക്കരേ? 😊 എന്നോട് chat ചെയ്യാം കേട്ടോ!"
     if key in ("filmq", "generic"):
         ai = await _ai_answer(text)
         if ai:
@@ -197,7 +199,7 @@ def _ai_sync(text: str):
         return None
     prompt = (
         "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, phone +971562769519. "
-        "Answer briefly in Malayalam script, playful friendly tone, no bad words. "
+        "Answer briefly in Malayalam script, playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions answer what you know; if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
         "Do not provide movie download links. Question: " + text
     )
