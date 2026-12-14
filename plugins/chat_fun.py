@@ -73,6 +73,10 @@ REPLIES = {
         "എന്റെ owner Rajeesh Raveendra Kamballur ആണ് ചക്കരേ! 😎🎬\n📞 +971562769519",
         "Owner ആരാണെന്നോ? Rajeesh Raveendra Kamballur മുത്തേ! 🥰\n📞 +971562769519",
     ],
+    "filmq": [
+        "Film-ന്റെ പേര് പറയൂ ചക്കരേ 🎬 OTT / release details ഞാൻ പറഞ്ഞു തരാം! 🍿",
+        "ഏത് film ആണ് മുത്തേ? 😎 പേര് ഇട്ടാൽ OTT വിവരം കാണിക്കാം!",
+    ],
     "generic": [
         "ഹ്മ്, രസകരം ചക്കരേ! 😄 സിനിമയുടെ പേര് പറഞ്ഞാൽ ഞാൻ നോക്കാം 🎬",
         "കേട്ടു മുത്തേ! 😎 ഇനി ഒരു സിനിമ ആകാമോ? 🍿",
@@ -105,6 +109,8 @@ def _match_key(text: str):
         return "owner"
     if t.rstrip("?!. ") in ("nee etha","nee aara","nee ara","നീ ഏതാ","നീ ആരാ","who are you","entha nee","എന്താ നീ"):
         return "whoami"
+    if any(w in t for w in ("ott","release","trailer","എപ്പോൾ വരും","eppol varum")):
+        return "filmq"
     chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","aara","ആരാ","aaranu","ആരാണ്","chakare","ചക്കരേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
     words = t.replace("?"," ").replace("!"," ").split()
     if words and len(words) <= 4 and any(w in chat_words for w in words):
