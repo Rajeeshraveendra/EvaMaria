@@ -57,8 +57,8 @@ from plugins.invite import share_row
 async def send_completion_message(client, user_id, audio=False):
     """File ayachu kazhinjal thazhe attractive thank you msg ayakkunnu"""
     success_txt = (
-        ("🎵 <b>പാട്ട് അയച്ചിട്ടുണ്ട് ചക്കരേ!</b> 🎧 Happy Listening!\n" if audio else
-         "🍿 <b>ഫയലുകൾ അയച്ചിട്ടുണ്ട് ചക്കരേ!</b> 🎬 Happy Watching!\n") +
+        ("🎵 <b>പാട്ട് അയച്ചിട്ടുണ്ട് സുഹൃത്തേ!</b> 🎧 Happy Listening!\n" if audio else
+         "🍿 <b>ഫയലുകൾ അയച്ചിട്ടുണ്ട് സുഹൃത്തേ!</b> 🎬 Happy Watching!\n") +
         "❤️ RRK Movies AutoBot തിരഞ്ഞെടുത്തതിന് നന്ദി!\n"
         "💬 അഭിപ്രായം Admin-നെ അറിയിക്കൂ, പുതിയ സിനിമകൾക്ക് channel-ൽ join ചെയ്യൂ 📢"
     )
