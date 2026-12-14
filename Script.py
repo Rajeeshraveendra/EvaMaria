@@ -1,7 +1,7 @@
 class script(object):
     START_TXT = """🙏 <b>നമസ്കാരം {},</b>
 
-🍿 <b>RRK Movies</b>-ലേക്ക് സ്വാഗതം! 😄 <i>Popcorn ready aano? Lights off, movie on — show thudangaam!</i>
+🍿 <b>RRK Movies</b>-ലേക്ക് സ്വാഗതം! 😄 <i>പോപ്കോൺ റെഡിയാണോ? Lights off, movie on — ഷോ തുടങ്ങാം!</i>
 തിയറ്റർ പ്രിന്റുകളോട് വിട — ഇവിടെ <b>Full HD</b> സിനിമകൾ മാത്രം. 🎬
 
 ━━━━━━━━━━━━━━━
@@ -121,7 +121,7 @@ ID - <code>{}</code>
 Name - {}
 """
 
-    SPELL_CHECK_TXT = """❌ <b>സിനിമ കണ്ടെത്താനായില്ല!</b> 😅 <i>Ayyo, ee padam hide-and-seek kalikkukayaanu! Spelling kurachu twist aayi poyi, alle? Paravaayilla, namukku sheriyaakkaam.</i>
+    SPELL_CHECK_TXT = """❌ <b>സിനിമ കണ്ടെത്താനായില്ല!</b> 😅 <i>അയ്യോ, ഈ പടം hide-and-seek കളിക്കുകയാണ്! സ്പെല്ലിംഗ് കുറച്ച് twist ആയി പോയി, അല്ലേ? സാരമില്ല, നമുക്ക് ശരിയാക്കാം.</i>
 
 📌 <b>തിരഞ്ഞത് :</b> <code>{}</code>
 
