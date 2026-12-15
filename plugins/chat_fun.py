@@ -304,7 +304,7 @@ async def _tts(text):
             if any(lo <= ord(ch) <= hi for ch in clean):
                 voice = v
                 break
-        async for chunk in edge_tts.Communicate(clean, voice, rate="+30%").stream():
+        async for chunk in edge_tts.Communicate(clean, voice, rate="+0%").stream():
             if chunk["type"] == "audio":
                 chunks.append(chunk["data"])
         if chunks:
