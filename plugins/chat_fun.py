@@ -240,7 +240,7 @@ def _voice_ai_sync(audio_bytes, user_id=None):
         "(@RajeeshRaveendra only, never show any mobile number). "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 very short sentences, each under 8 words, only simple easy everyday words, never say koottukare or കൂട്ടുകാരേ or കൂട്ടുകാരൻ, say ചക്കരേ instead, avoid long or hard words, separated by a full stop, commas for pauses, no abbreviations in any language, no English words in non-English replies, no usernames, no digits (write RRK Movies in the reply language script, boss name in the reply language script, spell numbers as words), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
         "Verify film cast, director and year carefully; if unsure say you are not sure, never invent cast, director or year. Lelam hero is Suresh Gopi, not Mohanlal. For new OTT releases give movie, platform and date only if sure, else say unsure. playful friendly, no bad words, "
-        "If asked OTT release etha or new OTT movies, yourself name 2-3 latest known OTT movies with platform, mark unsure dates as unsure, never ask film name, never redirect to boss. end inviting more chat. No movie download links."
+        "If asked OTT release etha or new OTT movies, do NOT invent or list movies; say latest OTT list boss will update and ask boss. end inviting more chat. No movie download links."
     )
     try:
         r = requests.post(
@@ -572,14 +572,32 @@ _OTT_RULE = (
     "OTT RELEASE RULE (most important, overrides other style rules): "
     "If the user asks which/what are new, latest, recent or upcoming OTT release movies "
     "(examples: 'OTT release etha', 'puthiya OTT padam etha', 'new OTT movies') WITHOUT naming a film, "
-    "you MUST yourself list 3 recent or upcoming OTT movies from your own knowledge. "
-    "NEVER ask for the film name. NEVER redirect to boss or admin. NEVER mention boss in this answer. "
+    "you must NOT invent or list movies from memory. You have no live OTT data. Say the latest OTT list will be updated by boss and ask boss at @RajeeshRaveendra for the correct list. Only list a movie if you are fully sure it is a real recent OTT release with correct platform and date; otherwise list none. "
+    "Never present old films as new OTT releases. Never invent titles, sequels, platforms or dates. "
     "Today is December 2026: prefer December 2026 or late 2026 releases if you know them; "
     "otherwise give the latest known to you and clearly say 'latest known to me' at the start. "
     "Prefer Malayalam and Indian movies first. "
     "Start with one short line, then for EACH movie exactly this format: "
     "🎬 Movie: <name> | Language: <language> | OTT Platform: <platform> | Release Date: <date> | Genre: <genre> | Cast: <main cast> | Director: <director> "
     "Put each movie on its own line. "
-    "If date, platform, cast or director is unsure, write 'unsure' for that field and mark unsure dates as (unsure); never invent an exact date. "
+    "ALWAYS write every Release Date with (unsure) at the end, even if you think you know it. If platform, cast or director is unsure, write 'unsure' for that field. Only name real movies you are sure exist; never invent a sequel or a fake title. "
     "If the user names one film, give that one film in the same format. "
 )
+
+
+# Deterministic guard: generic OTT list questions get no invented list.
+# No live OTT data here, so boss updates the latest list; give boss link.
+_orig_ai_sync = _ai_sync
+def _ai_sync(text: str, user_id=None):
+    t = (text or "").strip().lower()
+    words = t.replace("?", " ").replace("!", " ").split()
+    generic_ott = (
+        "ott" in t and len(words) <= 8
+        and words and words[0] in ("ott", "puthiya", "new", "latest", "recent", "upcoming", "പുതിയ")
+        and any(w in t for w in ("etha", "thaa", "list", "new", "latest", "recent", "upcoming", "puthiya", "ഏതാ", "പുതിയ"))
+    )
+    if generic_ott:
+        if _user_language.get(user_id) == "en":
+            return "Friend, I have no live OTT data, so I will not invent a list. The latest OTT list will be updated by boss. Please ask boss here: @RajeeshRaveendra 😊"
+        return "ചക്കരേ, എനിക്ക് live OTT വിവരം ഇല്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ഏറ്റവും പുതിയ OTT release list ബോസ് update ചെയ്യും. കൃത്യമായ list-നു ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
+    return _orig_ai_sync(text, user_id)
