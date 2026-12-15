@@ -171,7 +171,7 @@ async def funny_chat(client: Client, message: Message):
     reply = random.choice(REPLIES[key])
     if key not in ("filmq", "generic"):
         reply += "\n\nവേറെ എന്തെങ്കിലും ചോദിക്കാനുണ്ടോ ചക്കരേ? 😊 എന്നോട് chat ചെയ്യാം കേട്ടോ!"
-    if key in ("filmq", "generic") or _user_language.get(message.from_user.id):
+    if key in ("filmq", "generic") or _user_language.get(message.from_user.id) not in (None, "ml"):
         ai = await _ai_answer(text, message.from_user.id)
         if ai:
             reply = ai
@@ -179,7 +179,7 @@ async def funny_chat(client: Client, message: Message):
         markup = None
         if "ബോസ്" in reply or key == "owner":
             markup = InlineKeyboardMarkup([[InlineKeyboardButton("💬 Rajeesh-നോട് ചോദിക്കൂ", url="https://t.me/rajeeshraveendrakamballur")]])
-        await message.reply_text(reply, quote=True, reply_markup=markup)
+        await message.reply_text(_with_followup(reply, message.from_user.id), quote=True, reply_markup=markup)
     except Exception:
         pass
     raise StopPropagation
@@ -212,7 +212,7 @@ def _ai_sync(text: str, user_id=None):
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
             headers={"x-goog-api-key": key, "Content-Type": "application/json"},
             json={"contents": [{"parts": [{"text": prompt}]}],
-                  "generationConfig": {"maxOutputTokens": 220, "temperature": 0.7}},
+                  "generationConfig": {"maxOutputTokens": 160, "temperature": 0.7}},
             timeout=20,
         )
         if r.status_code != 200:
@@ -344,7 +344,7 @@ async def voice_chat(client: Client, message: Message):
         if not reply:
             reply = "കേട്ടു ചക്കരേ! 😄 ഒന്നുകൂടി പറയാമോ, സിനിമയുടെ പേരാണെങ്കിൽ type ചെയ്താൽ ഞാൻ നോക്കാം 🎬"
         reply = _fix_name(reply)
-        mp3 = await _tts(reply, message.from_user.id)
+        mp3 = await _tts(_with_followup(reply, message.from_user.id), message.from_user.id)
         if mp3:
             voice_path = str(path) + ".mp3"
             with open(voice_path, "wb") as fh:
@@ -468,3 +468,100 @@ def _prepare_tts(text, user_id=None):
     if clean and clean[-1] not in ".!?":
         clean += "."
     return unicodedata.normalize("NFC", clean)
+
+
+
+# Friendly follow-up in the user's language (chat + voice).
+_FOLLOWUP = {
+    "ml": "വേറെ എന്തെങ്കിലും വേണോ ചക്കരേ? 😊",
+    "en": "Anything else you need, friend? 😊",
+    "hi": "और कुछ चाहिए दोस्त? 😊",
+    "ta": "வேறு ஏதாவது வேண்டுமா நண்பா? 😊",
+    "te": "ఇంకేమైనా కావాలా స్నేహితుడా? 😊",
+    "kn": "ಇನ್ನೇನಾದರೂ ಬೇಕಾ ಗೆಳೆಯ? 😊",
+    "ar": "هل تحتاج إلى شيء آخر يا صديقي؟ 😊",
+    "ur": "اور کچھ چاہیے دوست؟ 😊",
+    "bn": "আর কিছু লাগবে বন্ধু? 😊",
+}
+_CHAT_HELLO = {
+    "ml": "ഹലോ ചക്കരേ! 😊 ഞാൻ ഇവിടെ തന്നെയുണ്ട്. എന്ത് വേണമെങ്കിലും ചോദിക്കൂ, voice അയച്ചാലും മറുപടി തരാം.",
+    "en": "Hello friend! 😊 I am right here. Ask me anything, or send a voice message.",
+    "hi": "हैलो दोस्त! 😊 मैं यहीं हूँ। कुछ भी पूछो, या voice message भेजो।",
+    "ta": "வணக்கம் நண்பா! 😊 நான் இங்கேதான் இருக்கிறேன். எதையும் கேளுங்கள், அல்லது voice அனுப்புங்கள்.",
+    "te": "హలో స్నేహితుడా! 😊 నేను ఇక్కడే ఉన్నాను. ఏదైనా అడగండి, లేదా voice పంపండి.",
+    "kn": "ಹಲೋ ಗೆಳೆಯ! 😊 ನಾನು ಇಲ್ಲೇ ಇದ್ದೇನೆ. ಏನನ್ನಾದರೂ ಕೇಳಿ, ಅಥವಾ voice ಕಳುಹಿಸಿ.",
+    "ar": "مرحباً يا صديقي! 😊 أنا هنا. اسألني أي شيء، أو أرسل رسالة صوتية.",
+    "ur": "ہیلو دوست! 😊 میں یہیں ہوں۔ کچھ بھی پوچھو، یا voice بھیجو۔",
+    "bn": "হ্যালো বন্ধু! 😊 আমি এখানেই আছি। যেকোনো কিছু জিজ্ঞেস করো, অথবা voice পাঠাও।",
+}
+
+
+def _with_followup(text, user_id=None):
+    text = (text or "").strip()
+    if not text or text.endswith(("?", "؟")) or "?" in text[-80:]:
+        return text
+    code = _user_language.get(user_id)
+    if code not in _FOLLOWUP:
+        code = "ml" if any("\u0d00" <= ch <= "\u0d7f" for ch in text) else "en"
+    if _FOLLOWUP[code] in text:
+        return text
+    return text + "\n" + _FOLLOWUP[code]
+
+
+def _language_markup(user_id):
+    current = _user_language.get(user_id)
+    items = list(LANGUAGES.items())
+    rows = []
+    for i in range(0, len(items), 3):
+        rows.append([InlineKeyboardButton(("✅ " if code == current else "") + name, callback_data=f"setlang:{code}") for code, (name, *_rest) in items[i:i + 3]])
+    rows.append([InlineKeyboardButton("⬅️ Back", callback_data="start_back")])
+    return InlineKeyboardMarkup(rows)
+
+
+@Client.on_callback_query(filters.regex(r"^(show_language|chat_start)$"), group=-2)
+async def start_language_chat_cb(client, query):
+    await query.answer()
+    if query.data == "show_language":
+        current = _user_language.get(query.from_user.id)
+        current_name = LANGUAGES[current][0] if current in LANGUAGES else "Auto-detect"
+        text = f"🌐 Choose your language\nCurrent: {current_name}\nChat and voice replies will use the language you pick."
+        markup = _language_markup(query.from_user.id)
+    else:
+        code = _user_language.get(query.from_user.id) or "ml"
+        text = _with_followup(_CHAT_HELLO.get(code, _CHAT_HELLO["ml"]), query.from_user.id)
+        markup = InlineKeyboardMarkup([[InlineKeyboardButton("🌐 Language", callback_data="show_language"), InlineKeyboardButton("⬅️ Back", callback_data="start_back")]])
+    try:
+        if query.message.photo:
+            await query.message.edit_caption(text, reply_markup=markup)
+        else:
+            await query.message.edit_text(text, reply_markup=markup)
+    except Exception:
+        await query.message.reply_text(text, reply_markup=markup)
+    raise StopPropagation
+
+
+# Remember language across restarts/redeploys in the existing free MongoDB.
+_lang_col = None
+try:
+    from info import DATABASE_URI, DATABASE_NAME
+    import pymongo
+    _lang_col = pymongo.MongoClient(DATABASE_URI, serverSelectionTimeoutMS=3000)[DATABASE_NAME]["user_languages"]
+    for _doc in _lang_col.find({}):
+        if _doc.get("lang") in LANGUAGES:
+            _user_language[int(_doc["_id"])] = _doc["lang"]
+except Exception:
+    _lang_col = None
+
+
+def _save_languages():
+    try:
+        with open(_LANG_FILE, "w", encoding="utf-8") as fh:
+            json.dump({str(k): v for k, v in _user_language.items()}, fh, ensure_ascii=False)
+    except Exception:
+        pass
+    try:
+        if _lang_col is not None:
+            for _uid, _code in list(_user_language.items()):
+                _lang_col.update_one({"_id": int(_uid)}, {"$set": {"lang": _code}}, upsert=True)
+    except Exception:
+        pass
