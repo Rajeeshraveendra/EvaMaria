@@ -12,3 +12,4 @@ google-generativeai
 Pillow
 requests
 certifi
+edge-tts
