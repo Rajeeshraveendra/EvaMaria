@@ -461,7 +461,7 @@ def _prepare_tts(text, user_id=None):
     if (code and code != "en") or non_latin > latin:
         clean = re.sub(r"[A-Za-z]+", "", clean)
     clean = re.sub(r"\s+([,.!?;:])", r"\1", clean)
-    clean = re.sub(r"([,.!?;:])\s*", r"\1 ", clean)
+    clean = re.sub(r"(?<=[^\s])\.(?=[^\s])", "", clean); clean = re.sub(r"([,.!?;:])\s*", r"\1 ", clean)
     clean = re.sub(r"\s+", " ", clean).strip()
     clean = re.sub(r"(?<=[^\s])\.(?=[^\s])", "", clean)
     clean = re.sub(r"\s+", " ", clean).strip()
