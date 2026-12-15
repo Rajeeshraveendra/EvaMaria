@@ -238,7 +238,7 @@ def _voice_ai_sync(audio_bytes, user_id=None):
     prompt = (
         _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
         "(@rajeeshraveendrakamballur only, never show any mobile number). "
-        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 very short simple sentences, each under 8 words, separated by a full stop, commas for pauses, no abbreviations in any language, no English words in non-English replies, no usernames, no digits (write RRK Movies in the reply language script, boss name in the reply language script, spell numbers as words), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
+        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 very short sentences, each under 8 words, only simple easy everyday words, never say koottukare or കൂട്ടുകാരേ or കൂട്ടുകാരൻ, say ചക്കരേ instead, avoid long or hard words, separated by a full stop, commas for pauses, no abbreviations in any language, no English words in non-English replies, no usernames, no digits (write RRK Movies in the reply language script, boss name in the reply language script, spell numbers as words), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
         "playful friendly, no bad words, "
         "end inviting more chat. No movie download links."
     )
@@ -304,7 +304,7 @@ async def _tts(text, user_id=None):
             if any(lo <= ord(ch) <= hi for ch in clean):
                 voice = v
                 break
-        async for chunk in edge_tts.Communicate(clean, voice, rate="-10%").stream():
+        async for chunk in edge_tts.Communicate(clean, voice, rate="-15%").stream():
             if chunk["type"] == "audio":
                 chunks.append(chunk["data"])
         if chunks:
@@ -413,7 +413,7 @@ def _lang_instruction(user_id):
         name, native = LANGUAGES[code][0], LANGUAGES[code][1]
         extra = ""
         if code == "ml":
-            extra = "Use correct natural Malayalam in native Malayalam script only, never Manglish or romanisation; keep every vowel sign, chillu and conjunct intact and correctly spelled. Use very short simple sentences with full stops and commas for pauses. No abbreviations, no English words, no usernames, no digits; spell numbers as Malayalam words. "
+            extra = "Use correct natural Malayalam in native Malayalam script only, never Manglish or romanisation; keep every vowel sign, chillu and conjunct intact and correctly spelled. Use simple easy everyday words only, never say koottukare or കൂട്ടുകാരേ, say ചക്കരേ instead, avoid long or hard words. Use very short simple sentences with full stops and commas for pauses. No abbreviations, no English words, no usernames, no digits; spell numbers as Malayalam words. "
         return (f"IMPORTANT LANGUAGE RULE: Reply ONLY in {name} ({native}), in its usual native script, even if the user writes or speaks another language. Use short clear sentences, full stops and commas for pauses, no abbreviations, no usernames, no digits; spell numbers as words. " + extra)
     return ("Reply in the same language and script the user used, auto-detecting it (Malayalam script for Malayalam/Manglish, English for English, Hindi, Tamil, Telugu, Kannada, Arabic, Urdu, Bengali or any other language). If Malayalam, use correct natural Malayalam in native Malayalam script only, never Manglish; keep every vowel sign, chillu and conjunct intact. ")
 
@@ -456,7 +456,7 @@ def _prepare_tts(text, user_id=None):
     non_latin = sum(1 for ch in clean if ord(ch) > 0x024F)
     latin = sum(1 for ch in clean if ch.isascii() and ch.isalpha())
     if code == "ml" or any("\u0d00" <= ch <= "\u0d7f" for ch in clean):
-        for en, ml in [("RRK Movies", "ആർആർകെ മൂവീസ്"), ("RRK", "ആർആർകെ"), ("Movies", "മൂവീസ്"), ("Movie", "സിനിമ"), ("movie", "സിനിമ"), ("OTT", "ഒടിടി"), ("HD", "എച്ച്ഡി"), ("Boss", "ബോസ്"), ("boss", "ബോസ്")]:
+        for en, ml in [("കൂട്ടുകാരേ", "ചക്കരേ"), ("കൂട്ടുകാരൻ", "ചക്കര"), ("കൂട്ടുകാരി", "ചക്കര"), ("കൂട്ടുകാർ", "ചക്കര"), ("koottukare", "ചക്കരേ"), ("Koottukare", "ചക്കരേ"), ("RRK Movies", "ആർആർകെ മൂവീസ്"), ("RRK", "ആർആർകെ"), ("Movies", "മൂവീസ്"), ("Movie", "സിനിമ"), ("movie", "സിനിമ"), ("OTT", "ഒടിടി"), ("HD", "എച്ച്ഡി"), ("Boss", "ബോസ്"), ("boss", "ബോസ്")]:
             clean = clean.replace(en, ml)
     if (code and code != "en") or non_latin > latin:
         clean = re.sub(r"[A-Za-z]+", "", clean)
