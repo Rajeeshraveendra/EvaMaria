@@ -212,7 +212,7 @@ def _ai_sync(text: str, user_id=None):
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
             headers={"x-goog-api-key": key, "Content-Type": "application/json"},
             json={"contents": [{"parts": [{"text": prompt}]}],
-                  "generationConfig": {"maxOutputTokens": 160, "temperature": 0.7}},
+                  "generationConfig": {"maxOutputTokens": 350, "temperature": 0.7}},
             timeout=20,
         )
         if r.status_code != 200:
