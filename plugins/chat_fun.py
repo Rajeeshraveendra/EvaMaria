@@ -234,7 +234,7 @@ def _voice_ai_sync(audio_bytes):
     prompt = (
         "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
         "(@rajeeshraveendrakamballur only, never show any mobile number). "
-        "Listen to this voice message and reply briefly in the same language, "
+        "Listen to this voice message and reply briefly in Malayalam script only, "
         "playful friendly Malayalam style if Malayalam, no bad words, "
         "end inviting more chat. No movie download links."
     )
@@ -257,11 +257,25 @@ def _voice_ai_sync(audio_bytes):
         return None
 
 
-def _tts_sync(text):
+async def _tts(text):
     clean = re.sub(r"[^\w\s.,!?;:'\"()\-]", " ", text, flags=re.UNICODE)
     clean = re.sub(r"\s+", " ", clean).strip()[:400]
     if not clean:
         return None
+    try:
+        import edge_tts
+        chunks = []
+        async for chunk in edge_tts.Communicate(clean, "ml-IN-MidhunNeural").stream():
+            if chunk["type"] == "audio":
+                chunks.append(chunk["data"])
+        if chunks:
+            return b"".join(chunks)
+    except Exception as e:
+        print("[chat_fun] edge tts", e, flush=True)
+    return await asyncio.to_thread(_tts_google, clean)
+
+
+def _tts_google(clean):
     try:
         r = requests.get(
             "https://translate.google.com/translate_tts",
@@ -287,7 +301,7 @@ async def voice_chat(client: Client, message: Message):
         reply = await asyncio.to_thread(_voice_ai_sync, audio)
         if not reply:
             reply = "കേട്ടു ചക്കരേ! 😄 ഒന്നുകൂടി പറയാമോ, സിനിമയുടെ പേരാണെങ്കിൽ type ചെയ്താൽ ഞാൻ നോക്കാം 🎬"
-        mp3 = await asyncio.to_thread(_tts_sync, reply)
+        mp3 = await _tts(reply)
         if mp3:
             voice_path = str(path) + ".mp3"
             with open(voice_path, "wb") as fh:
