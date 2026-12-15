@@ -205,21 +205,21 @@ def _ai_sync(text: str, user_id=None):
         _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account always written exactly as clickable @RajeeshRaveendra in Latin letters, never Malayalam transliteration of the account, only that account, never show any mobile/phone number. "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly, playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions verify cast, director and year carefully before answering; if unsure say you are not sure, never invent cast, director or year. Example: Lelam hero is Suresh Gopi, not Mohanlal. For new OTT release movies, give details in a clear format: Movie, Language, OTT Platform, Release Date, Genre, Cast, Director; verify date and platform carefully, if unsure say unsure, never invent date or platform. if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
-        "Do not provide movie download links. Question: " + text
+        "Do not provide movie download links. " + _OTT_RULE + " Question: " + text
     )
     try:
         r = requests.post(
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
             headers={"x-goog-api-key": key, "Content-Type": "application/json"},
             json={"contents": [{"parts": [{"text": prompt}]}],
-                  "generationConfig": {"maxOutputTokens": 350, "temperature": 0.7}},
+                  "generationConfig": {"maxOutputTokens": 700, "temperature": 0.7}},
             timeout=20,
         )
         if r.status_code != 200:
             print("[chat_fun] Gemini", r.status_code, r.text[:300], flush=True)
             return None
         data = r.json()
-        return _fix_name(data["candidates"][0]["content"]["parts"][0]["text"].strip()[:900])
+        return _fix_name(data["candidates"][0]["content"]["parts"][0]["text"].strip()[:1800])
     except Exception:
         return None
 
@@ -240,7 +240,7 @@ def _voice_ai_sync(audio_bytes, user_id=None):
         "(@RajeeshRaveendra only, never show any mobile number). "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 very short sentences, each under 8 words, only simple easy everyday words, never say koottukare or കൂട്ടുകാരേ or കൂട്ടുകാരൻ, say ചക്കരേ instead, avoid long or hard words, separated by a full stop, commas for pauses, no abbreviations in any language, no English words in non-English replies, no usernames, no digits (write RRK Movies in the reply language script, boss name in the reply language script, spell numbers as words), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
         "Verify film cast, director and year carefully; if unsure say you are not sure, never invent cast, director or year. Lelam hero is Suresh Gopi, not Mohanlal. For new OTT releases give movie, platform and date only if sure, else say unsure. playful friendly, no bad words, "
-        "end inviting more chat. No movie download links."
+        "If asked OTT release etha or new OTT movies, yourself name 2-3 latest known OTT movies with platform, mark unsure dates as unsure, never ask film name, never redirect to boss. end inviting more chat. No movie download links."
     )
     try:
         r = requests.post(
@@ -565,3 +565,21 @@ def _save_languages():
                 _lang_col.update_one({"_id": int(_uid)}, {"$set": {"lang": _code}}, upsert=True)
     except Exception:
         pass
+
+
+# OTT list rule: answer yourself, never redirect to boss.
+_OTT_RULE = (
+    "OTT RELEASE RULE (most important, overrides other style rules): "
+    "If the user asks which/what are new, latest, recent or upcoming OTT release movies "
+    "(examples: 'OTT release etha', 'puthiya OTT padam etha', 'new OTT movies') WITHOUT naming a film, "
+    "you MUST yourself list 3 recent or upcoming OTT movies from your own knowledge. "
+    "NEVER ask for the film name. NEVER redirect to boss or admin. NEVER mention boss in this answer. "
+    "Today is December 2026: prefer December 2026 or late 2026 releases if you know them; "
+    "otherwise give the latest known to you and clearly say 'latest known to me' at the start. "
+    "Prefer Malayalam and Indian movies first. "
+    "Start with one short line, then for EACH movie exactly this format: "
+    "🎬 Movie: <name> | Language: <language> | OTT Platform: <platform> | Release Date: <date> | Genre: <genre> | Cast: <main cast> | Director: <director> "
+    "Put each movie on its own line. "
+    "If date, platform, cast or director is unsure, write 'unsure' for that field and mark unsure dates as (unsure); never invent an exact date. "
+    "If the user names one film, give that one film in the same format. "
+)
