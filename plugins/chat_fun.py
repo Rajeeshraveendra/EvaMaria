@@ -292,7 +292,7 @@ def _tts_gemini(text):
 
 
 async def _tts(text):
-    clean = re.sub(r"[^\w\s.,!?;:'\"()\-]", " ", text, flags=re.UNICODE)
+    clean = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", " ", text)
     clean = re.sub(r"\s+", " ", clean).strip()[:400]
     if not clean:
         return None
