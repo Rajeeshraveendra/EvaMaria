@@ -193,6 +193,10 @@ def _is_question(text: str) -> bool:
     return any(w in t.split() for w in qwords)
 
 
+def _fix_name(text):
+    return text.replace("രാജേഷ്", "രജീഷ്").replace("കല്ലമ്പൂർ", "കമ്പല്ലൂർ").replace("Rajesh", "Rajeesh")
+
+
 def _ai_sync(text: str):
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key:
@@ -215,7 +219,7 @@ def _ai_sync(text: str):
             print("[chat_fun] Gemini", r.status_code, r.text[:300], flush=True)
             return None
         data = r.json()
-        return data["candidates"][0]["content"]["parts"][0]["text"].strip()[:900]
+        return _fix_name(data["candidates"][0]["content"]["parts"][0]["text"].strip()[:900])
     except Exception:
         return None
 
@@ -252,7 +256,7 @@ def _voice_ai_sync(audio_bytes):
         if r.status_code != 200:
             print("[chat_fun] voice Gemini", r.status_code, r.text[:200], flush=True)
             return None
-        return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()[:600]
+        return _fix_name(r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()[:600])
     except Exception:
         return None
 
@@ -334,6 +338,7 @@ async def voice_chat(client: Client, message: Message):
         reply = await asyncio.to_thread(_voice_ai_sync, audio)
         if not reply:
             reply = "കേട്ടു ചക്കരേ! 😄 ഒന്നുകൂടി പറയാമോ, സിനിമയുടെ പേരാണെങ്കിൽ type ചെയ്താൽ ഞാൻ നോക്കാം 🎬"
+        reply = _fix_name(reply)
         mp3 = await _tts(reply)
         if mp3:
             voice_path = str(path) + ".mp3"
