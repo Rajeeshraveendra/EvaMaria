@@ -238,7 +238,7 @@ def _voice_ai_sync(audio_bytes, user_id=None):
     prompt = (
         _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
         "(@rajeeshraveendrakamballur only, never show any mobile number). "
-        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 short sentences, boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
+        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 very short simple sentences, each under 8 words, separated by a full stop, commas for pauses, no abbreviations in any language, no English words in non-English replies, no usernames, no digits (write RRK Movies in the reply language script, boss name in the reply language script, spell numbers as words), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
         "playful friendly, no bad words, "
         "end inviting more chat. No movie download links."
     )
@@ -272,7 +272,7 @@ def _tts_gemini(text, user_id=None):
         r = requests.post(
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
             headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-            json={"contents": [{"parts": [{"text": "Say in a friendly natural female " + (LANGUAGES[_user_language[user_id]][0] if user_id in _user_language else "voice in the same language as the text") + " voice, normal speed, pronounce every vowel sign correctly: " + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Kore"}}}}},
+            json={"contents": [{"parts": [{"text": "Say in a friendly natural female " + (LANGUAGES[_user_language[user_id]][0] if user_id in _user_language else "voice in the same language as the text") + " voice, slightly slow and clear, pauses at punctuation, pronounce every word and vowel sign correctly: " + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Kore"}}}}},
             timeout=30,
         )
         if r.status_code != 200:
@@ -293,7 +293,7 @@ def _tts_gemini(text, user_id=None):
 
 async def _tts(text, user_id=None):
     clean = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", " ", text)
-    import unicodedata; clean = unicodedata.normalize("NFC", re.sub(r"\s+", " ", clean)).strip()
+    clean = _prepare_tts(clean, user_id)
     if not clean:
         return None
     try:
@@ -304,7 +304,7 @@ async def _tts(text, user_id=None):
             if any(lo <= ord(ch) <= hi for ch in clean):
                 voice = v
                 break
-        async for chunk in edge_tts.Communicate(clean, voice, rate="+0%").stream():
+        async for chunk in edge_tts.Communicate(clean, voice, rate="-10%").stream():
             if chunk["type"] == "audio":
                 chunks.append(chunk["data"])
         if chunks:
@@ -413,8 +413,8 @@ def _lang_instruction(user_id):
         name, native = LANGUAGES[code][0], LANGUAGES[code][1]
         extra = ""
         if code == "ml":
-            extra = "Use correct natural Malayalam in native Malayalam script only, never Manglish or romanisation; keep every vowel sign, chillu and conjunct intact and correctly spelled. "
-        return (f"IMPORTANT LANGUAGE RULE: Reply ONLY in {name} ({native}), in its usual native script, even if the user writes or speaks another language. " + extra)
+            extra = "Use correct natural Malayalam in native Malayalam script only, never Manglish or romanisation; keep every vowel sign, chillu and conjunct intact and correctly spelled. Use very short simple sentences with full stops and commas for pauses. No abbreviations, no English words, no usernames, no digits; spell numbers as Malayalam words. "
+        return (f"IMPORTANT LANGUAGE RULE: Reply ONLY in {name} ({native}), in its usual native script, even if the user writes or speaks another language. Use short clear sentences, full stops and commas for pauses, no abbreviations, no usernames, no digits; spell numbers as words. " + extra)
     return ("Reply in the same language and script the user used, auto-detecting it (Malayalam script for Malayalam/Manglish, English for English, Hindi, Tamil, Telugu, Kannada, Arabic, Urdu, Bengali or any other language). If Malayalam, use correct natural Malayalam in native Malayalam script only, never Manglish; keep every vowel sign, chillu and conjunct intact. ")
 
 
@@ -443,3 +443,28 @@ async def language_callback(client, query):
     except Exception:
         pass
     raise StopPropagation
+
+
+
+def _prepare_tts(text, user_id=None):
+    # Short, clear voice text for every language: NFC, max 2 sentences,
+    # punctuation pauses, no usernames/abbreviations/English in non-English.
+    import unicodedata
+    clean = unicodedata.normalize("NFC", re.sub(r"\s+", " ", text or "")).strip()
+    clean = re.sub(r"@\w+", "", clean)
+    code = _user_language.get(user_id)
+    non_latin = sum(1 for ch in clean if ord(ch) > 0x024F)
+    latin = sum(1 for ch in clean if ch.isascii() and ch.isalpha())
+    if code == "ml" or any("\u0d00" <= ch <= "\u0d7f" for ch in clean):
+        for en, ml in [("RRK Movies", "ആർആർകെ മൂവീസ്"), ("RRK", "ആർആർകെ"), ("Movies", "മൂവീസ്"), ("Movie", "സിനിമ"), ("movie", "സിനിമ"), ("OTT", "ഒടിടി"), ("HD", "എച്ച്ഡി"), ("Boss", "ബോസ്"), ("boss", "ബോസ്")]:
+            clean = clean.replace(en, ml)
+    if (code and code != "en") or non_latin > latin:
+        clean = re.sub(r"[A-Za-z]+", "", clean)
+    clean = re.sub(r"\s+([,.!?;:])", r"\1", clean)
+    clean = re.sub(r"([,.!?;:])\s*", r"\1 ", clean)
+    clean = re.sub(r"\s+", " ", clean).strip()
+    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", clean) if p.strip()]
+    clean = " ".join(parts[:2])
+    if clean and clean[-1] not in ".!?":
+        clean += "."
+    return unicodedata.normalize("NFC", clean)
