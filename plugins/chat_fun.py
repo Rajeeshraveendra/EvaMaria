@@ -74,8 +74,8 @@ REPLIES = {
         "ഞാനോ? നിന്റെ സ്വന്തം RRK bot മുത്തേ! 🥰",
     ],
     "owner": [
-        "എന്റെ ബോസ് Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) ആണ് ചക്കരേ! 😎🎬\n📞 +971562769519",
-        "ബോസ് ആരാണെന്നോ? Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) മുത്തേ! 🥰\n📞 +971562769519",
+        "എന്റെ ബോസ് Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) ആണ് ചക്കരേ! 😎🎬\n👤 @rajeeshraveendrakamballur",
+        "ബോസ് ആരാണെന്നോ? Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) മുത്തേ! 🥰\n👤 @rajeeshraveendrakamballur",
     ],
     "filmq": [
         "Film-ന്റെ പേര് പറയൂ ചക്കരേ 🎬 OTT / release details ഞാൻ പറഞ്ഞു തരാം! 🍿",
@@ -178,7 +178,7 @@ async def funny_chat(client: Client, message: Message):
     try:
         markup = None
         if "ബോസ്" in reply or key == "owner":
-            markup = InlineKeyboardMarkup([[InlineKeyboardButton("💬 Rajeesh-നോട് ചോദിക്കൂ", url="https://wa.me/971562769519")]])
+            markup = InlineKeyboardMarkup([[InlineKeyboardButton("💬 Rajeesh-നോട് ചോദിക്കൂ", url="https://t.me/rajeeshraveendrakamballur")]])
         await message.reply_text(reply, quote=True, reply_markup=markup)
     except Exception:
         pass
@@ -198,7 +198,7 @@ def _ai_sync(text: str):
     if not key:
         return None
     prompt = (
-        "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, phone +971562769519. "
+        "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account @rajeeshraveendrakamballur only, never show any mobile/phone number. "
         "Answer briefly in the same language and script the user used (Malayalam script for Malayalam/Manglish, English for English, and so on for all Indian languages Hindi Tamil Telugu Kannada Bengali Marathi Gujarati Punjabi Odia Assamese Urdu and any other language), playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions answer what you know; if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
         "Do not provide movie download links. Question: " + text
