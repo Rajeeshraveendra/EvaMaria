@@ -829,3 +829,139 @@ def _ai_sync(text: str, user_id=None):
             return "All good here, friend 😊 Tell me, which movie are you looking for today?"
         return "എല്ലാം സുഖം തന്നെ ചക്കരേ 😊 പറയൂ, ഇന്ന് ഏത് സിനിമയാണ് വേണ്ടത്?"
     return _complete_reply(_orig_ai_sync4(text, user_id))
+
+
+# Birthday wishes: /birthday DD-MM set date, bot wishes on the day in user language.
+_birthdays = {}
+_bday_client = None
+_bday_task_started = False
+_BDAY_WISH = {
+    "ml": "🎂 ജന്മദിനാശംസകൾ ചക്കരേ! 🎉 ഇന്ന് നിന്റെ പ്രത്യേക ദിവസമാണ്. സന്തോഷവും ആരോഗ്യവും നിറഞ്ഞ ഒരു വർഷം ആശംസിക്കുന്നു. RRK Movies-ന്റെ സ്നേഹം എപ്പോഴും കൂടെയുണ്ട്! ❤️",
+    "en": "🎂 Happy Birthday, friend! 🎉 Today is your special day. Wishing you a year full of happiness and health. Lots of love from RRK Movies! ❤️",
+    "hi": "🎂 जन्मदिन मुबारक हो दोस्त! 🎉 आज आपका खास दिन है। खुशियों और सेहत भरा साल हो। RRK Movies की तरफ से ढेर सारा प्यार! ❤️",
+    "ta": "🎂 பிறந்தநாள் வாழ்த்துகள் நண்பா! 🎉 இன்று உன் சிறப்பு நாள். மகிழ்ச்சியும் ஆரோக்கியமும் நிறைந்த ஆண்டு அமையட்டும். RRK Movies அன்புடன்! ❤️",
+    "te": "🎂 పుట్టినరోజు శుభాకాంక్షలు స్నేహితుడా! 🎉 ఈరోజు నీ ప్రత్యేక రోజు. సంతోషం, ఆరోగ్యంతో నిండిన సంవత్సరం కావాలి. RRK Movies ప్రేమతో! ❤️",
+    "kn": "🎂 ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು ಗೆಳೆಯಾ! 🎉 ಇಂದು ನಿನ್ನ ವಿಶೇಷ ದಿನ. ಸಂತೋಷ ಮತ್ತು ಆರೋಗ್ಯ ತುಂಬಿದ ವರ್ಷವಾಗಲಿ. RRK Movies ಪ್ರೀತಿಯಿಂದ! ❤️",
+    "ar": "🎂 عيد ميلاد سعيد يا صديقي! 🎉 اليوم يومك المميز. أتمنى لك عاماً مليئاً بالسعادة والصحة. مع حب RRK Movies! ❤️",
+    "ur": "🎂 سالگرہ مبارک ہو دوست! 🎉 آج آپ کا خاص دن ہے۔ خوشیوں اور صحت بھرا سال ہو۔ RRK Movies کی طرف سے بہت سارا پیار! ❤️",
+    "bn": "🎂 শুভ জন্মদিন বন্ধু! 🎉 আজ তোমার বিশেষ দিন। আনন্দ আর সুস্থতায় ভরা বছর হোক। RRK Movies-এর ভালোবাসা রইল! ❤️",
+}
+def _bday_col():
+    try:
+        if _lang_col is not None:
+            return _lang_col.database["user_birthdays"]
+    except Exception:
+        pass
+    return None
+def _bday_load():
+    col = _bday_col()
+    if col is None:
+        return
+    try:
+        for doc in col.find({}):
+            _birthdays[int(doc["_id"])] = doc
+    except Exception:
+        pass
+_bday_load()
+def _bday_save(user_id, doc):
+    _birthdays[user_id] = doc
+    col = _bday_col()
+    if col is not None:
+        try:
+            col.update_one({"_id": user_id}, {"$set": doc}, upsert=True)
+        except Exception:
+            pass
+def _parse_birthday(arg):
+    import re as _re
+    from datetime import date as _d
+    arg = (arg or "").strip().lower()
+    months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+    m = _re.match(r"^(\d{1,2})\s+([a-z]{3,9})(?:\s+(\d{4}))?$", arg)
+    if m and m.group(2)[:3] in months:
+        day, month = int(m.group(1)), months[m.group(2)[:3]]
+    else:
+        nums = [int(x) for x in _re.findall(r"\d+", arg)]
+        if len(nums) == 2:
+            day, month = nums
+        elif len(nums) == 3 and nums[0] > 31:
+            month, day = nums[1], nums[2]
+        elif len(nums) == 3:
+            day, month = nums[0], nums[1]
+        else:
+            return None
+    try:
+        _d(2024, month, day)
+    except Exception:
+        return None
+    return day, month
+async def _bday_wish_now(client, user_id, force=False):
+    from datetime import date as _d
+    doc = _birthdays.get(user_id)
+    if not doc:
+        return False
+    today = _d.today()
+    if not force and (doc.get("day") != today.day or doc.get("month") != today.month):
+        return False
+    if not force and doc.get("wished_year") == today.year:
+        return False
+    lang = _user_language.get(user_id) or "ml"
+    try:
+        await client.send_message(user_id, _BDAY_WISH.get(lang, _BDAY_WISH["ml"]))
+    except Exception:
+        return False
+    doc = dict(doc)
+    doc["wished_year"] = today.year
+    _bday_save(user_id, doc)
+    return True
+async def _bday_loop():
+    while True:
+        try:
+            if _bday_client is not None:
+                for uid in list(_birthdays.keys()):
+                    await _bday_wish_now(_bday_client, uid)
+        except Exception:
+            pass
+        await asyncio.sleep(3600)
+def _bday_ensure_task(client):
+    global _bday_client, _bday_task_started
+    _bday_client = client
+    if not _bday_task_started:
+        _bday_task_started = True
+        try:
+            asyncio.get_event_loop().create_task(_bday_loop())
+        except Exception:
+            _bday_task_started = False
+@Client.on_message(filters.command(["birthday", "bday"]) & ~filters.bot, group=-2)
+async def birthday_cmd(client, message):
+    _bday_ensure_task(client)
+    user_id = message.from_user.id if message.from_user else None
+    lang = _user_language.get(user_id) or "ml"
+    parts = (message.text or "").split(None, 1)
+    arg = parts[1].strip() if len(parts) > 1 else ""
+    if arg.lower() in ("remove", "delete", "off", "clear"):
+        _birthdays.pop(user_id, None)
+        col = _bday_col()
+        if col is not None:
+            try:
+                col.delete_one({"_id": user_id})
+            except Exception:
+                pass
+        await message.reply_text("Birthday removed ചക്കരേ 😊" if lang == "ml" else "Birthday removed, friend 😊")
+        raise StopPropagation
+    if not arg:
+        doc = _birthdays.get(user_id)
+        if doc:
+            txt = f"🎂 നിന്റെ birthday: {doc['day']:02d}-{doc['month']:02d} ചക്കരേ. അന്ന് ഞാൻ wish ചെയ്യും കേട്ടോ! മാറ്റാൻ /birthday DD-MM എന്ന് അയക്കൂ." if lang == "ml" else f"🎂 Your birthday: {doc['day']:02d}-{doc['month']:02d}, friend. I will wish you on that day! To change it, send /birthday DD-MM."
+        else:
+            txt = "🎂 ചക്കരേ, നിന്റെ birthday set ചെയ്യാൻ /birthday DD-MM എന്ന് അയക്കൂ. ഉദാഹരണം: /birthday 16-12. അന്ന് നിന്റെ language-ൽ ഞാൻ wish ചെയ്യും!" if lang == "ml" else "🎂 Friend, set your birthday with /birthday DD-MM. Example: /birthday 16-12. I will wish you on that day in your language!"
+        await message.reply_text(txt)
+        raise StopPropagation
+    parsed = _parse_birthday(arg)
+    if not parsed:
+        await message.reply_text("ചക്കരേ, date മനസ്സിലായില്ല. /birthday DD-MM എന്ന് അയക്കൂ, ഉദാഹരണം /birthday 16-12 😊" if lang == "ml" else "Friend, I could not understand that date. Send /birthday DD-MM, example /birthday 16-12 😊")
+        raise StopPropagation
+    day, month = parsed
+    _bday_save(user_id, {"day": day, "month": month, "wished_year": 0})
+    await message.reply_text(f"🎂 Birthday set ചക്കരേ: {day:02d}-{month:02d}. അന്ന് നിന്റെ language-ൽ ഞാൻ wish ചെയ്യും കേട്ടോ! ❤️" if lang == "ml" else f"🎂 Birthday set, friend: {day:02d}-{month:02d}. I will wish you on that day in your language! ❤️")
+    await _bday_wish_now(client, user_id)
+    raise StopPropagation
