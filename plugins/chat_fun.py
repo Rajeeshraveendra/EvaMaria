@@ -621,3 +621,81 @@ def _ai_sync(text: str, user_id=None):
             return "Friend, Mayan Chapter 1 is Jayasurya's new film 😊 Director: Jithin K Jose. Theatre release: 3 December 2026. OTT: JioHotstar, date TBA, not announced yet. This is not the old film Mayookham."
         return "ചക്കരേ, Mayan Chapter 1 Jayasurya-യുടെ പുതിയ film ആണ് 😊 Director: Jithin K Jose. Theatre release: 3 December 2026. OTT: JioHotstar, date TBA, ഇതുവരെ announced അല്ല കേട്ടോ. ഇത് പഴയ Mayookham film അല്ല."
     return _orig_ai_sync2(text, user_id)
+
+
+# Live OTT list from TMDB (free, same TMDB_API_KEY as ott_scraper), cached 6h.
+_OTT_CACHE = {"at": 0, "rows": None}
+_OTT_LANG_NAMES = {"ml": "Malayalam", "hi": "Hindi", "ta": "Tamil", "te": "Telugu", "kn": "Kannada", "en": "English", "bn": "Bengali", "mr": "Marathi", "pa": "Punjabi"}
+def _ott_rows_sync():
+    import time as _time
+    from datetime import date as _date, timedelta as _td
+    if _OTT_CACHE["rows"] and _time.time() - _OTT_CACHE["at"] < 21600:
+        return _OTT_CACHE["rows"]
+    key = os.environ.get("TMDB_API_KEY", "").strip()
+    if not key:
+        return None
+    today = _date.today()
+    params = {
+        "api_key": key, "language": "en-IN", "region": "IN", "watch_region": "IN",
+        "with_release_type": "4", "with_watch_monetization_types": "flatrate",
+        "release_date.gte": (today - _td(days=60)).isoformat(),
+        "release_date.lte": today.isoformat(),
+        "sort_by": "primary_release_date.desc",
+        "with_original_language": "ml|hi|ta|te|kn|en", "page": 1,
+    }
+    try:
+        r = requests.get("https://api.themoviedb.org/3/discover/movie", params=params, timeout=15)
+        results = (r.json() or {}).get("results") or []
+    except Exception:
+        return None
+    rows, seen = [], set()
+    for m in results[:14]:
+        title = (m.get("title") or "").strip()
+        if not title or title.lower() in seen:
+            continue
+        seen.add(title.lower())
+        platform = None
+        try:
+            pr = requests.get(f"https://api.themoviedb.org/3/movie/{m.get('id')}/watch/providers", params={"api_key": key}, timeout=10)
+            india = ((pr.json() or {}).get("results") or {}).get("IN") or {}
+            flat = india.get("flatrate") or []
+            if flat:
+                platform = ", ".join(p.get("provider_name", "") for p in flat[:2] if p.get("provider_name"))
+        except Exception:
+            platform = None
+        if not platform:
+            continue
+        lang = _OTT_LANG_NAMES.get(m.get("original_language") or "", (m.get("original_language") or "?").upper())
+        rows.append((title, lang, platform, m.get("release_date") or "unsure"))
+        if len(rows) >= 6:
+            break
+    if rows:
+        _OTT_CACHE["at"] = _time.time()
+        _OTT_CACHE["rows"] = rows
+        return rows
+    return None
+def _ott_list_sync(user_id=None):
+    rows = _ott_rows_sync()
+    en = _user_language.get(user_id) == "en"
+    if not rows:
+        if en:
+            return "Friend, the live OTT list is not loading right now, so I will not invent one. Please ask boss here: @RajeeshRaveendra 😊"
+        return "ചക്കരേ, live OTT list ഇപ്പോൾ load ആകുന്നില്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
+    head = "🎬 New OTT releases (live list from TMDB, India)" if en else "🎬 പുതിയ OTT releases ചക്കരേ (TMDB live list, India)"
+    lines = [head]
+    for title, lang, platform, rdate in rows:
+        lines.append(f"🎬 Movie: {title} | Language: {lang} | Platform: {platform} | Date: {rdate}")
+    lines.append("Source: TMDB. Date is the release date shown by TMDB." if en else "Source: TMDB കേട്ടോ. Date TMDB കാണിക്കുന്ന release date ആണ്.")
+    return "\n".join(lines)
+_orig_ai_sync3 = _ai_sync
+def _ai_sync(text: str, user_id=None):
+    t = (text or "").strip().lower()
+    words = t.replace("?", " ").replace("!", " ").split()
+    generic_ott = (
+        "ott" in t and len(words) <= 8
+        and words and words[0] in ("ott", "puthiya", "new", "latest", "recent", "upcoming", "പുതിയ")
+        and any(w in t for w in ("etha", "thaa", "list", "new", "latest", "recent", "upcoming", "puthiya", "ഏതാ", "പുതിയ"))
+    )
+    if generic_ott:
+        return _ott_list_sync(user_id)
+    return _orig_ai_sync3(text, user_id)
