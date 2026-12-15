@@ -700,3 +700,97 @@ def _ai_sync(text: str, user_id=None):
         return _ott_list_sync(user_id)
     return _orig_ai_sync3(text, user_id)
     
+
+
+# OTT list v2: Malayalam first, TMDB rating, poster photo with caption.
+_OTT_CACHE2 = {"at": 0, "rows": None}
+def _ott_fetch_rows(key, langs, limit, seen):
+    from datetime import date as _date, timedelta as _td
+    today = _date.today()
+    params = {
+        "api_key": key, "language": "en-IN", "region": "IN", "watch_region": "IN",
+        "with_release_type": "4", "with_watch_monetization_types": "flatrate",
+        "release_date.gte": (today - _td(days=90)).isoformat(),
+        "release_date.lte": today.isoformat(),
+        "sort_by": "primary_release_date.desc",
+        "with_original_language": langs, "page": 1,
+    }
+    try:
+        r = requests.get("https://api.themoviedb.org/3/discover/movie", params=params, timeout=15)
+        results = (r.json() or {}).get("results") or []
+    except Exception:
+        return []
+    rows = []
+    for m in results[:16]:
+        title = (m.get("title") or "").strip()
+        if not title or title.lower() in seen:
+            continue
+        platform = None
+        try:
+            pr = requests.get(f"https://api.themoviedb.org/3/movie/{m.get('id')}/watch/providers", params={"api_key": key}, timeout=10)
+            india = ((pr.json() or {}).get("results") or {}).get("IN") or {}
+            flat = india.get("flatrate") or []
+            if flat:
+                platform = ", ".join(p.get("provider_name", "") for p in flat[:2] if p.get("provider_name"))
+        except Exception:
+            platform = None
+        if not platform:
+            continue
+        seen.add(title.lower())
+        vote = m.get("vote_average") or 0
+        rating = f"{vote:.1f}/10" if vote else "N/A"
+        poster = ("https://image.tmdb.org/t/p/w500" + m["poster_path"]) if m.get("poster_path") else None
+        lang = _OTT_LANG_NAMES.get(m.get("original_language") or "", (m.get("original_language") or "?").upper())
+        rows.append({"title": title, "lang": lang, "platform": platform, "date": m.get("release_date") or "unsure", "rating": rating, "poster": poster})
+        if len(rows) >= limit:
+            break
+    return rows
+def _ott_rows2_sync():
+    if _OTT_CACHE2["rows"] and time.time() - _OTT_CACHE2["at"] < 21600:
+        return _OTT_CACHE2["rows"]
+    key = os.environ.get("TMDB_API_KEY", "").strip()
+    if not key:
+        return None
+    seen = set()
+    rows = _ott_fetch_rows(key, "ml", 4, seen)
+    if len(rows) < 6:
+        rows += _ott_fetch_rows(key, "hi|ta|te|kn|en", 6 - len(rows), seen)
+    if rows:
+        _OTT_CACHE2["at"] = time.time()
+        _OTT_CACHE2["rows"] = rows
+        return rows
+    return None
+def _ott_caption(rows, user_id=None):
+    en = _user_language.get(user_id) == "en"
+    head = "🎬 New OTT releases (TMDB live, India, Malayalam first)" if en else "🎬 പുതിയ OTT releases ചക്കരേ (TMDB live, India, Malayalam first)"
+    lines = [head]
+    for r in rows:
+        lines.append(f"🎬 Movie: {r['title']} | Language: {r['lang']} | Platform: {r['platform']} | Date: {r['date']} | ⭐ Rating: {r['rating']}")
+    lines.append("Source: TMDB. Rating is TMDB rating." if en else "Source: TMDB കേട്ടോ. Rating TMDB rating ആണ്.")
+    return "\n".join(lines)[:1024]
+def _ott_list_sync(user_id=None):
+    rows = _ott_rows2_sync()
+    if not rows:
+        if _user_language.get(user_id) == "en":
+            return "Friend, the live OTT list is not loading right now, so I will not invent one. Please ask boss here: @RajeeshRaveendra 😊"
+        return "ചക്കരേ, live OTT list ഇപ്പോൾ load ആകുന്നില്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
+    return _ott_caption(rows, user_id)
+@Client.on_message(filters.regex(r"(?i)^\s*(new|latest|recent|upcoming|puthiya|ott)\b[^?]{0,40}\bott\b[^?]{0,30}(list|etha|thaa|release|movies)?\s*\??$") & ~filters.bot, group=-3)
+async def ott_list_photo(client, message):
+    user_id = message.from_user.id if message.from_user else None
+    rows = await asyncio.to_thread(_ott_rows2_sync)
+    if not rows:
+        return
+    caption = _ott_caption(rows, user_id)
+    poster = next((r["poster"] for r in rows if r.get("poster")), None)
+    try:
+        if poster:
+            await message.reply_photo(poster, caption=caption)
+        else:
+            await message.reply_text(caption)
+    except Exception:
+        try:
+            await message.reply_text(caption)
+        except Exception:
+            pass
+    raise StopPropagation
