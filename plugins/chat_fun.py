@@ -463,8 +463,8 @@ def _prepare_tts(text, user_id=None):
     clean = re.sub(r"\s+([,.!?;:])", r"\1", clean)
     clean = re.sub(r"([,.!?;:])\s*", r"\1 ", clean)
     clean = re.sub(r"\s+", " ", clean).strip()
-    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", clean) if p.strip()]
-    clean = " ".join(parts[:2])
+    clean = re.sub(r"(?<=[^\s])\.(?=[^\s])", "", clean)
+    clean = re.sub(r"\s+", " ", clean).strip()
     if clean and clean[-1] not in ".!?":
         clean += "."
     return unicodedata.normalize("NFC", clean)
