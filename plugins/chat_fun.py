@@ -699,3 +699,4 @@ def _ai_sync(text: str, user_id=None):
     if generic_ott:
         return _ott_list_sync(user_id)
     return _orig_ai_sync3(text, user_id)
+    
