@@ -74,8 +74,8 @@ REPLIES = {
         "ഞാനോ? നിന്റെ സ്വന്തം RRK bot മുത്തേ! 🥰",
     ],
     "owner": [
-        "എന്റെ ബോസ് Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) ആണ് ചക്കരേ! 😎🎬\n👤 @rajeeshraveendrakamballur",
-        "ബോസ് ആരാണെന്നോ? Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) മുത്തേ! 🥰\n👤 @rajeeshraveendrakamballur",
+        "എന്റെ ബോസ് Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) ആണ് ചക്കരേ! 😎🎬\n👤 @RajeeshRaveendra",
+        "ബോസ് ആരാണെന്നോ? Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) മുത്തേ! 🥰\n👤 @RajeeshRaveendra",
     ],
     "filmq": [
         "Film-ന്റെ പേര് പറയൂ ചക്കരേ 🎬 OTT / release details ഞാൻ പറഞ്ഞു തരാം! 🍿",
@@ -178,7 +178,7 @@ async def funny_chat(client: Client, message: Message):
     try:
         markup = None
         if "ബോസ്" in reply or key == "owner":
-            markup = InlineKeyboardMarkup([[InlineKeyboardButton("💬 Rajeesh-നോട് ചോദിക്കൂ", url="https://t.me/rajeeshraveendrakamballur")]])
+            markup = InlineKeyboardMarkup([[InlineKeyboardButton("💬 Rajeesh-നോട് ചോദിക്കൂ", url="https://t.me/RajeeshRaveendra")]])
         await message.reply_text(_with_followup(reply, message.from_user.id), quote=True, reply_markup=markup)
     except Exception:
         pass
@@ -202,7 +202,7 @@ def _ai_sync(text: str, user_id=None):
     if not key:
         return None
     prompt = (
-        _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account @rajeeshraveendrakamballur only, never show any mobile/phone number. "
+        _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account @RajeeshRaveendra only, never show any mobile/phone number. "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly, playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions verify cast, director and year carefully before answering; if unsure say you are not sure, never invent cast, director or year. Example: Lelam hero is Suresh Gopi, not Mohanlal. For new OTT release movies, give details in a clear format: Movie, Language, OTT Platform, Release Date, Genre, Cast, Director; verify date and platform carefully, if unsure say unsure, never invent date or platform. if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
         "Do not provide movie download links. Question: " + text
@@ -237,7 +237,7 @@ def _voice_ai_sync(audio_bytes, user_id=None):
         return None
     prompt = (
         _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
-        "(@rajeeshraveendrakamballur only, never show any mobile number). "
+        "(@RajeeshRaveendra only, never show any mobile number). "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 very short sentences, each under 8 words, only simple easy everyday words, never say koottukare or കൂട്ടുകാരേ or കൂട്ടുകാരൻ, say ചക്കരേ instead, avoid long or hard words, separated by a full stop, commas for pauses, no abbreviations in any language, no English words in non-English replies, no usernames, no digits (write RRK Movies in the reply language script, boss name in the reply language script, spell numbers as words), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
         "Verify film cast, director and year carefully; if unsure say you are not sure, never invent cast, director or year. Lelam hero is Suresh Gopi, not Mohanlal. For new OTT releases give movie, platform and date only if sure, else say unsure. playful friendly, no bad words, "
         "end inviting more chat. No movie download links."
