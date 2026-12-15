@@ -109,7 +109,7 @@ BOT_USERNAME = "rrk_movies_autobot"
 
 def _match_key(text: str):
     t = re.sub(r"(.)\1{2,}", r"\1\1", text.strip().lower())
-    if "owner" in t or "ഉടമസ്ഥൻ" in t or "undakkiyath" in t or "boss" in t or "number" in t or "phone" in t or "ഉണ്ടാക്കിയത്" in t or "creator" in t or "made you" in t:
+    if "owner" in t or "ഉടമസ്ഥൻ" in t or "undakkiyath" in t or "boss" in t or "admin" in t or "number" in t or "phone" in t or "ഉണ്ടാക്കിയത്" in t or "creator" in t or "made you" in t:
         return "owner"
     if t.rstrip("?!. ") in ("nee etha","nee aara","nee ara","നീ ഏതാ","നീ ആരാ","who are you","entha nee","എന്താ നീ"):
         return "whoami"
@@ -205,21 +205,21 @@ def _ai_sync(text: str, user_id=None):
         _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account always written exactly as clickable @RajeeshRaveendra in Latin letters, never Malayalam transliteration of the account, only that account, never show any mobile/phone number. "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly, playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions verify cast, director and year carefully before answering; if unsure say you are not sure, never invent cast, director or year. Example: Lelam hero is Suresh Gopi, not Mohanlal. For new OTT release movies, give details in a clear format: Movie, Language, OTT Platform, Release Date, Genre, Cast, Director; verify date and platform carefully, if unsure say unsure, never invent date or platform. if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
-        "Do not provide movie download links. " + _OTT_RULE + _FILM_RULE + " Question: " + text
+        "Answer in complete sentences only, never stop mid-sentence; keep it short enough to finish. Malayalam replies must use correct Malayalam spelling and native script only, boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ. Do not provide movie download links. " + _OTT_RULE + _FILM_RULE + " Question: " + text
     )
     try:
         r = requests.post(
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
             headers={"x-goog-api-key": key, "Content-Type": "application/json"},
             json={"contents": [{"parts": [{"text": prompt}]}],
-                  "generationConfig": {"maxOutputTokens": 700, "temperature": 0.7}},
+                  "generationConfig": {"maxOutputTokens": 1000, "temperature": 0.7}},
             timeout=20,
         )
         if r.status_code != 200:
             print("[chat_fun] Gemini", r.status_code, r.text[:300], flush=True)
             return None
         data = r.json()
-        return _fix_name(data["candidates"][0]["content"]["parts"][0]["text"].strip()[:1800])
+        return _fix_name(data["candidates"][0]["content"]["parts"][0]["text"].strip()[:2500])
     except Exception:
         return None
 
@@ -794,3 +794,38 @@ async def ott_list_photo(client, message):
         except Exception:
             pass
     raise StopPropagation
+
+
+# No truncated replies: canned admin/entha, complete sentences, spelling fixes.
+_ML_FIXES = [
+    ("രാജീഷ്", "രജീഷ്"), ("രജേഷ്", "രജീഷ്"), ("രവീന്ദ്രൻ", "രവീന്ദ്ര"),
+    ("കമ്പലൂർ", "കമ്പല്ലൂർ"), ("കമ്പല്ലൂര", "കമ്പല്ലൂർ"),
+    ("രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ", "രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ"),
+    ("കൂട്ടുകാരേ", "ചക്കരേ"), ("കൂട്ടുകാരൻ", "ചക്കര"), ("കൂട്ടുകാരി", "ചക്കര"),
+]
+def _complete_reply(reply):
+    if not reply or "Movie:" in reply:
+        return reply
+    for wrong, right in _ML_FIXES:
+        reply = reply.replace(wrong, right)
+    reply = reply.strip()
+    if reply and reply[-1] not in ".!?…😊🎬⭐":
+        cut = max(reply.rfind("."), reply.rfind("!"), reply.rfind("?"))
+        if cut >= 20:
+            reply = reply[:cut + 1].strip()
+        else:
+            reply = reply.rstrip(",;:-") + "."
+    return reply
+_orig_ai_sync4 = _ai_sync
+def _ai_sync(text: str, user_id=None):
+    t = (text or "").strip().lower().strip("?!. ")
+    en = _user_language.get(user_id) == "en"
+    if any(w in t for w in ("admin", "owner", "boss", "ഉടമസ്ഥൻ", "അഡ്മിൻ")) and any(w in t for w in ("aara", "aaraani", "aaranu", "who", "ആരാ", "ആരാണ്", "name", "account", "para")):
+        if en:
+            return "Friend, my boss and admin is Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ). You can reach boss here: @RajeeshRaveendra 😊"
+        return "ചക്കരേ, എന്റെ ബോസും അഡ്മിനും രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ ആണ് 😊 ബോസിനെ ഇവിടെ കിട്ടും: @RajeeshRaveendra"
+    if t in ("entha", "enthaanu", "എന്താ", "എന്താണ്", "entha vishesham"):
+        if en:
+            return "All good here, friend 😊 Tell me, which movie are you looking for today?"
+        return "എല്ലാം സുഖം തന്നെ ചക്കരേ 😊 പറയൂ, ഇന്ന് ഏത് സിനിമയാണ് വേണ്ടത്?"
+    return _complete_reply(_orig_ai_sync4(text, user_id))
