@@ -257,11 +257,44 @@ def _voice_ai_sync(audio_bytes):
         return None
 
 
+def _tts_gemini(text):
+    import base64
+    import io
+    import wave
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        return None
+    try:
+        r = requests.post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
+            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+            json={"contents": [{"parts": [{"text": "Say in a friendly natural Malayalam voice: " + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}}}},
+            timeout=30,
+        )
+        if r.status_code != 200:
+            print("[chat_fun] gemini tts", r.status_code, r.text[:200], flush=True)
+            return None
+        pcm = base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(24000)
+            wav.writeframes(pcm)
+        return buf.getvalue()
+    except Exception as e:
+        print("[chat_fun] gemini tts", e, flush=True)
+        return None
+
+
 async def _tts(text):
     clean = re.sub(r"[^\w\s.,!?;:'\"()\-]", " ", text, flags=re.UNICODE)
     clean = re.sub(r"\s+", " ", clean).strip()[:400]
     if not clean:
         return None
+    gem = await asyncio.to_thread(_tts_gemini, clean)
+    if gem:
+        return gem
     try:
         import edge_tts
         chunks = []
