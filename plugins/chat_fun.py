@@ -205,7 +205,7 @@ def _ai_sync(text: str, user_id=None):
         _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account always written exactly as clickable @RajeeshRaveendra in Latin letters, never Malayalam transliteration of the account, only that account, never show any mobile/phone number. "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly, playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions verify cast, director and year carefully before answering; if unsure say you are not sure, never invent cast, director or year. Example: Lelam hero is Suresh Gopi, not Mohanlal. For new OTT release movies, give details in a clear format: Movie, Language, OTT Platform, Release Date, Genre, Cast, Director; verify date and platform carefully, if unsure say unsure, never invent date or platform. if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
-        "Do not provide movie download links. " + _OTT_RULE + " Question: " + text
+        "Do not provide movie download links. " + _OTT_RULE + _FILM_RULE + " Question: " + text
     )
     try:
         r = requests.post(
@@ -601,3 +601,23 @@ def _ai_sync(text: str, user_id=None):
             return "Friend, I have no live OTT data, so I will not invent a list. The latest OTT list will be updated by boss. Please ask boss here: @RajeeshRaveendra 😊"
         return "ചക്കരേ, എനിക്ക് live OTT വിവരം ഇല്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ഏറ്റവും പുതിയ OTT release list ബോസ് update ചെയ്യും. കൃത്യമായ list-നു ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
     return _orig_ai_sync(text, user_id)
+
+
+# Verified film facts + recent-film accuracy guard.
+_FILM_RULE = (
+    "VERIFIED FILM FACT (use exactly, do not change): Mayan Chapter 1 is a new Malayalam film "
+    "starring Jayasurya, director Jithin K Jose, theatre release 3 December 2026, "
+    "OTT platform JioHotstar, OTT date TBA not announced yet. "
+    "Do NOT confuse Mayan / Maayan with the old film Mayookham or any similar-sounding old title; "
+    "they are different films. Distinguish similar titles carefully by year and cast. "
+    "For recent films (2025-2026), if cast, director, theatre date or OTT platform/date is not fully sure, "
+    "say you are unsure and ask boss @RajeeshRaveendra; never invent, never guess from a similar old film. "
+)
+_orig_ai_sync2 = _ai_sync
+def _ai_sync(text: str, user_id=None):
+    t = (text or "").strip().lower()
+    if any(w in t for w in ("mayan", "maayan", "മായൻ")) and "mayookham" not in t:
+        if _user_language.get(user_id) == "en":
+            return "Friend, Mayan Chapter 1 is Jayasurya's new film 😊 Director: Jithin K Jose. Theatre release: 3 December 2026. OTT: JioHotstar, date TBA, not announced yet. This is not the old film Mayookham."
+        return "ചക്കരേ, Mayan Chapter 1 Jayasurya-യുടെ പുതിയ film ആണ് 😊 Director: Jithin K Jose. Theatre release: 3 December 2026. OTT: JioHotstar, date TBA, ഇതുവരെ announced അല്ല കേട്ടോ. ഇത് പഴയ Mayookham film അല്ല."
+    return _orig_ai_sync2(text, user_id)
