@@ -171,8 +171,8 @@ async def funny_chat(client: Client, message: Message):
     reply = random.choice(REPLIES[key])
     if key not in ("filmq", "generic"):
         reply += "\n\nവേറെ എന്തെങ്കിലും ചോദിക്കാനുണ്ടോ ചക്കരേ? 😊 എന്നോട് chat ചെയ്യാം കേട്ടോ!"
-    if key in ("filmq", "generic"):
-        ai = await _ai_answer(text)
+    if key in ("filmq", "generic") or _user_language.get(message.from_user.id):
+        ai = await _ai_answer(text, message.from_user.id)
         if ai:
             reply = ai
     try:
@@ -194,16 +194,16 @@ def _is_question(text: str) -> bool:
 
 
 def _fix_name(text):
-    return text.replace("രാജേഷ്", "രജീഷ്").replace("കല്ലമ്പൂർ", "കമ്പല്ലൂർ").replace("Rajesh", "Rajeesh")
+    import unicodedata; return unicodedata.normalize("NFC", text).replace("രാജേഷ്", "രജീഷ്").replace("കല്ലമ്പൂർ", "കമ്പല്ലൂർ").replace("Rajesh", "Rajeesh")
 
 
-def _ai_sync(text: str):
+def _ai_sync(text: str, user_id=None):
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key:
         return None
     prompt = (
-        "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account @rajeeshraveendrakamballur only, never show any mobile/phone number. "
-        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly in the same language and script the user used (Malayalam script for Malayalam/Manglish, English for English, and so on for all Indian languages Hindi Tamil Telugu Kannada Bengali Marathi Gujarati Punjabi Odia Assamese Urdu and any other language), playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
+        _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account @rajeeshraveendrakamballur only, never show any mobile/phone number. "
+        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly, playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions answer what you know; if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
         "Do not provide movie download links. Question: " + text
     )
@@ -224,21 +224,21 @@ def _ai_sync(text: str):
         return None
 
 
-async def _ai_answer(text: str):
-    return await asyncio.to_thread(_ai_sync, text)
+async def _ai_answer(text: str, user_id=None):
+    return await asyncio.to_thread(_ai_sync, text, user_id)
 
 
 
 # Voice message -> voice reply (free: Gemini listens, Google TTS speaks)
-def _voice_ai_sync(audio_bytes):
+def _voice_ai_sync(audio_bytes, user_id=None):
     import base64
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key:
         return None
     prompt = (
-        "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
+        _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
         "(@rajeeshraveendrakamballur only, never show any mobile number). "
-        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 short sentences in the SAME language and script as the voice message (Malayalam, Hindi, Tamil, Telugu, Kannada, English, Arabic, Urdu, Bengali, Marathi, Gujarati, Punjabi, Odia, Assamese, any language), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
+        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 short sentences, boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
         "playful friendly, no bad words, "
         "end inviting more chat. No movie download links."
     )
@@ -261,7 +261,7 @@ def _voice_ai_sync(audio_bytes):
         return None
 
 
-def _tts_gemini(text):
+def _tts_gemini(text, user_id=None):
     import base64
     import io
     import wave
@@ -272,7 +272,7 @@ def _tts_gemini(text):
         r = requests.post(
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
             headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-            json={"contents": [{"parts": [{"text": "Say in a friendly natural Malayalam voice: " + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}}}},
+            json={"contents": [{"parts": [{"text": "Say in a friendly natural female " + (LANGUAGES[_user_language[user_id]][0] if user_id in _user_language else "voice in the same language as the text") + " voice, normal speed, pronounce every vowel sign correctly: " + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Kore"}}}}},
             timeout=30,
         )
         if r.status_code != 200:
@@ -291,16 +291,16 @@ def _tts_gemini(text):
         return None
 
 
-async def _tts(text):
+async def _tts(text, user_id=None):
     clean = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", " ", text)
-    clean = re.sub(r"\s+", " ", clean).strip()[:250]
+    import unicodedata; clean = unicodedata.normalize("NFC", re.sub(r"\s+", " ", clean)).strip()
     if not clean:
         return None
     try:
         import edge_tts
         chunks = []
-        voice = "en-IN-PrabhatNeural"
-        for lo, hi, v in [(0x0D00, 0x0D7F, "ml-IN-MidhunNeural"), (0x0900, 0x097F, "hi-IN-MadhurNeural"), (0x0B80, 0x0BFF, "ta-IN-ValluvarNeural"), (0x0C00, 0x0C7F, "te-IN-MohanNeural"), (0x0C80, 0x0CFF, "kn-IN-GaganNeural"), (0x0980, 0x09FF, "bn-IN-BashkarNeural"), (0x0A80, 0x0AFF, "gu-IN-NiranjanNeural"), (0x0A00, 0x0A7F, "pa-IN-OjasNeural"), (0x0B00, 0x0B7F, "or-IN-SukantNeural"), (0x0600, 0x06FF, "ur-PK-AsadNeural")]:
+        voice = LANGUAGES[_user_language[user_id]][2] if user_id in _user_language else "en-IN-NeerjaNeural"
+        for lo, hi, v in ([] if user_id in _user_language else [(0x0D00, 0x0D7F, "ml-IN-SobhanaNeural"), (0x0900, 0x097F, "hi-IN-SwaraNeural"), (0x0B80, 0x0BFF, "ta-IN-PallaviNeural"), (0x0C00, 0x0C7F, "te-IN-ShrutiNeural"), (0x0C80, 0x0CFF, "kn-IN-SapnaNeural"), (0x0980, 0x09FF, "bn-IN-TanishaaNeural"), (0x0A80, 0x0AFF, "gu-IN-DhwaniNeural"), (0x0A00, 0x0A7F, "pa-IN-VaaniNeural"), (0x0B00, 0x0B7F, "or-IN-SubhasiniNeural"), (0x0600, 0x06FF, "ur-PK-UzmaNeural")]):
             if any(lo <= ord(ch) <= hi for ch in clean):
                 voice = v
                 break
@@ -311,17 +311,17 @@ async def _tts(text):
             return b"".join(chunks)
     except Exception as e:
         print("[chat_fun] edge tts", e, flush=True)
-    gem = await asyncio.to_thread(_tts_gemini, clean)
+    gem = await asyncio.to_thread(_tts_gemini, clean, user_id)
     if gem:
         return gem
-    return await asyncio.to_thread(_tts_google, clean)
+    return await asyncio.to_thread(_tts_google, clean, user_id)
 
 
-def _tts_google(clean):
+def _tts_google(clean, user_id=None):
     try:
         r = requests.get(
             "https://translate.google.com/translate_tts",
-            params={"ie": "UTF-8", "q": clean, "tl": "ml", "client": "tw-ob"},
+            params={"ie": "UTF-8", "q": clean, "tl": LANGUAGES[_user_language[user_id]][3] if user_id in _user_language else "ml", "client": "tw-ob"},
             headers={"User-Agent": "Mozilla/5.0"},
             timeout=20,
         )
@@ -340,11 +340,11 @@ async def voice_chat(client: Client, message: Message):
         path = await message.download()
         with open(path, "rb") as fh:
             audio = fh.read()
-        reply = await asyncio.to_thread(_voice_ai_sync, audio)
+        reply = await asyncio.to_thread(_voice_ai_sync, audio, message.from_user.id)
         if not reply:
             reply = "കേട്ടു ചക്കരേ! 😄 ഒന്നുകൂടി പറയാമോ, സിനിമയുടെ പേരാണെങ്കിൽ type ചെയ്താൽ ഞാൻ നോക്കാം 🎬"
         reply = _fix_name(reply)
-        mp3 = await _tts(reply)
+        mp3 = await _tts(reply, message.from_user.id)
         if mp3:
             voice_path = str(path) + ".mp3"
             with open(voice_path, "wb") as fh:
@@ -352,6 +352,94 @@ async def voice_chat(client: Client, message: Message):
             await message.reply_voice(voice_path, quote=True)
         else:
             await message.reply_text(reply, quote=True)
+    except Exception:
+        pass
+    raise StopPropagation
+
+
+
+# Per-user language setting: /language buttons; applies to AI chat AND voice replies.
+# Stored per user id in memory, mirrored to a JSON file when writable (free, no DB).
+import json
+
+LANGUAGES = {
+    "ml": ("Malayalam", "മലയാളം", "ml-IN-SobhanaNeural", "ml"),
+    "en": ("English", "English", "en-IN-NeerjaNeural", "en"),
+    "hi": ("Hindi", "हिन्दी", "hi-IN-SwaraNeural", "hi"),
+    "ta": ("Tamil", "தமிழ்", "ta-IN-PallaviNeural", "ta"),
+    "te": ("Telugu", "తెలుగు", "te-IN-ShrutiNeural", "te"),
+    "kn": ("Kannada", "ಕನ್ನಡ", "kn-IN-SapnaNeural", "kn"),
+    "ar": ("Arabic", "العربية", "ar-SA-ZariyahNeural", "ar"),
+    "ur": ("Urdu", "اردو", "ur-PK-UzmaNeural", "ur"),
+    "bn": ("Bengali", "বাংলা", "bn-IN-TanishaaNeural", "bn"),
+}
+_LANG_CONFIRM = {
+    "ml": "✅ ഭാഷ മലയാളം ആക്കി ചക്കരേ! ഇനി chat-ഉം voice-ഉം മലയാളത്തിൽ തന്നെ 😎",
+    "en": "✅ Language set to English! Chat and voice replies will now be in English 😎",
+    "hi": "✅ भाषा हिन्दी कर दी! अब chat और voice जवाब हिन्दी में मिलेंगे 😎",
+    "ta": "✅ மொழி தமிழ் ஆக்கப்பட்டது! இனி chat மற்றும் voice பதில்கள் தமிழில் 😎",
+    "te": "✅ భాష తెలుగుగా మార్చాను! ఇక chat మరియు voice జవాబులు తెలుగులో 😎",
+    "kn": "✅ ಭಾಷೆ ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿದೆ! ಇನ್ನು chat ಮತ್ತು voice ಉತ್ತರಗಳು ಕನ್ನಡದಲ್ಲಿ 😎",
+    "ar": "✅ تم تعيين اللغة إلى العربية! ستكون ردود الدردشة والصوت بالعربية الآن 😎",
+    "ur": "✅ زبان اردو مقرر کر دی! اب chat اور voice جواب اردو میں ملیں گے 😎",
+    "bn": "✅ ভাষা বাংলা করা হলো! এখন chat ও voice উত্তর বাংলায় পাবেন 😎",
+}
+_LANG_FILE = os.environ.get("USER_LANGUAGES_FILE", "user_languages.json")
+
+
+def _load_languages():
+    try:
+        with open(_LANG_FILE, encoding="utf-8") as fh:
+            data = json.load(fh)
+        return {int(k): v for k, v in data.items() if v in LANGUAGES}
+    except Exception:
+        return {}
+
+
+_user_language = _load_languages()
+
+
+def _save_languages():
+    try:
+        with open(_LANG_FILE, "w", encoding="utf-8") as fh:
+            json.dump({str(k): v for k, v in _user_language.items()}, fh, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+def _lang_instruction(user_id):
+    code = _user_language.get(user_id)
+    if code in LANGUAGES:
+        name, native = LANGUAGES[code][0], LANGUAGES[code][1]
+        extra = ""
+        if code == "ml":
+            extra = "Use correct natural Malayalam in native Malayalam script only, never Manglish or romanisation; keep every vowel sign, chillu and conjunct intact and correctly spelled. "
+        return (f"IMPORTANT LANGUAGE RULE: Reply ONLY in {name} ({native}), in its usual native script, even if the user writes or speaks another language. " + extra)
+    return ("Reply in the same language and script the user used, auto-detecting it (Malayalam script for Malayalam/Manglish, English for English, Hindi, Tamil, Telugu, Kannada, Arabic, Urdu, Bengali or any other language). If Malayalam, use correct natural Malayalam in native Malayalam script only, never Manglish; keep every vowel sign, chillu and conjunct intact. ")
+
+
+@Client.on_message(filters.command(["language", "lang"]) & (filters.group | filters.private) & filters.incoming, group=-1)
+async def language_command(client: Client, message: Message):
+    if not message.from_user:
+        return
+    current = _user_language.get(message.from_user.id)
+    items = list(LANGUAGES.items())
+    rows = []
+    for i in range(0, len(items), 3):
+        rows.append([InlineKeyboardButton(("✅ " if code == current else "") + name, callback_data=f"setlang:{code}") for code, (name, *_rest) in items[i:i + 3]])
+    current_name = LANGUAGES[current][0] if current in LANGUAGES else "Auto-detect"
+    await message.reply_text(f"🌐 Choose your language\nCurrent: {current_name}\nChat and voice replies will use the language you pick.", reply_markup=InlineKeyboardMarkup(rows))
+    raise StopPropagation
+
+
+@Client.on_callback_query(filters.regex(r"^setlang:(ml|en|hi|ta|te|kn|ar|ur|bn)$"), group=-1)
+async def language_callback(client, query):
+    code = query.data.split(":", 1)[1]
+    _user_language[query.from_user.id] = code
+    _save_languages()
+    await query.answer(LANGUAGES[code][0])
+    try:
+        await query.edit_message_text(_LANG_CONFIRM[code])
     except Exception:
         pass
     raise StopPropagation
