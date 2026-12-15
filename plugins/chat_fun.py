@@ -418,7 +418,7 @@ def _lang_instruction(user_id):
     return ("Reply in the same language and script the user used, auto-detecting it (Malayalam script for Malayalam/Manglish, English for English, Hindi, Tamil, Telugu, Kannada, Arabic, Urdu, Bengali or any other language). If Malayalam, use correct natural Malayalam in native Malayalam script only, never Manglish; keep every vowel sign, chillu and conjunct intact. ")
 
 
-@Client.on_message(filters.command(["language", "lang"]) & (filters.group | filters.private) & filters.incoming, group=-1)
+@Client.on_message(filters.command(["language", "lang"]) & (filters.group | filters.private) & filters.incoming, group=-2)
 async def language_command(client: Client, message: Message):
     if not message.from_user:
         return
@@ -432,7 +432,7 @@ async def language_command(client: Client, message: Message):
     raise StopPropagation
 
 
-@Client.on_callback_query(filters.regex(r"^setlang:(ml|en|hi|ta|te|kn|ar|ur|bn)$"), group=-1)
+@Client.on_callback_query(filters.regex(r"^setlang:(ml|en|hi|ta|te|kn|ar|ur|bn)$"), group=-2)
 async def language_callback(client, query):
     code = query.data.split(":", 1)[1]
     _user_language[query.from_user.id] = code
