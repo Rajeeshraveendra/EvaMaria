@@ -899,7 +899,7 @@ async def _bday_wish_now(client, user_id, force=False):
     doc = _birthdays.get(user_id)
     if not doc:
         return False
-    today = _d.today()
+    from datetime import datetime as _dt, timezone as _tz, timedelta as _td2; today = _dt.now(_tz(_td2(hours=4))).date()
     if not force and (doc.get("day") != today.day or doc.get("month") != today.month):
         return False
     if not force and doc.get("wished_year") == today.year:
