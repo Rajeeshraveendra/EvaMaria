@@ -720,3 +720,57 @@ async def start_menu_cb(client, query):
         await colorize(query.message, btn)
     except Exception as e:
         logger.error(f"start menu cb: {e}")
+
+
+
+# After film file delivered: English Indian male thank-you voice.
+# Only hooks the existing completion message; indexing/search untouched.
+async def _send_thanks_voice(client, user_id):
+    import shutil
+    import subprocess
+    import tempfile
+    try:
+        first_name = "friend"
+        try:
+            user = await client.get_users(user_id)
+            first_name = (user.first_name or "friend").strip() or "friend"
+        except Exception:
+            pass
+        text = f"Thanks for your searching, {first_name}! Powered by RRK Movies."
+        import edge_tts
+        chunks = []
+        async for chunk in edge_tts.Communicate(text, "en-IN-PrabhatNeural", rate="-10%", pitch="-20Hz").stream():
+            if chunk["type"] == "audio":
+                chunks.append(chunk["data"])
+        if not chunks:
+            return
+        with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as fh:
+            fh.write(b"".join(chunks))
+            path = fh.name
+        send_path = path
+        try:
+            if shutil.which("ffmpeg"):
+                bass_path = path.replace(".mp3", "_bass.mp3")
+                result = await asyncio.to_thread(subprocess.run, ["ffmpeg", "-y", "-i", path, "-af", "bass=g=10:f=100,volume=1.15", bass_path], capture_output=True, timeout=20)
+                if result.returncode == 0 and os.path.getsize(bass_path) > 1000:
+                    send_path = bass_path
+        except Exception:
+            pass
+        try:
+            await client.send_voice(chat_id=user_id, voice=send_path)
+        finally:
+            for p in {path, send_path}:
+                try:
+                    os.remove(p)
+                except Exception:
+                    pass
+    except Exception as e:
+        logger.error(f"Thanks Voice Error: {e}")
+
+
+_orig_send_completion_message = send_completion_message
+
+
+async def send_completion_message(client, user_id, audio=False):
+    await _orig_send_completion_message(client, user_id, audio=audio)
+    await _send_thanks_voice(client, user_id)
