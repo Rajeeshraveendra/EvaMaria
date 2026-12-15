@@ -238,7 +238,7 @@ def _voice_ai_sync(audio_bytes):
     prompt = (
         "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
         "(@rajeeshraveendrakamballur only, never show any mobile number). "
-        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply briefly in the SAME language and script as the voice message (Malayalam, Hindi, Tamil, Telugu, Kannada, English, Arabic, Urdu, Bengali, Marathi, Gujarati, Punjabi, Odia, Assamese, any language), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
+        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 short sentences in the SAME language and script as the voice message (Malayalam, Hindi, Tamil, Telugu, Kannada, English, Arabic, Urdu, Bengali, Marathi, Gujarati, Punjabi, Odia, Assamese, any language), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
         "playful friendly, no bad words, "
         "end inviting more chat. No movie download links."
     )
@@ -250,8 +250,8 @@ def _voice_ai_sync(audio_bytes):
                 {"text": prompt},
                 {"inline_data": {"mime_type": "audio/ogg",
                                  "data": base64.b64encode(audio_bytes).decode()}},
-            ]}], "generationConfig": {"maxOutputTokens": 220, "temperature": 0.7}},
-            timeout=30,
+            ]}], "generationConfig": {"maxOutputTokens": 120, "temperature": 0.7}},
+            timeout=12,
         )
         if r.status_code != 200:
             print("[chat_fun] voice Gemini", r.status_code, r.text[:200], flush=True)
@@ -293,7 +293,7 @@ def _tts_gemini(text):
 
 async def _tts(text):
     clean = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", " ", text)
-    clean = re.sub(r"\s+", " ", clean).strip()[:400]
+    clean = re.sub(r"\s+", " ", clean).strip()[:250]
     if not clean:
         return None
     try:
@@ -304,7 +304,7 @@ async def _tts(text):
             if any(lo <= ord(ch) <= hi for ch in clean):
                 voice = v
                 break
-        async for chunk in edge_tts.Communicate(clean, voice).stream():
+        async for chunk in edge_tts.Communicate(clean, voice, rate="+30%").stream():
             if chunk["type"] == "audio":
                 chunks.append(chunk["data"])
         if chunks:
