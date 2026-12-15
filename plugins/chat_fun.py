@@ -199,7 +199,7 @@ def _ai_sync(text: str):
         return None
     prompt = (
         "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account @rajeeshraveendrakamballur only, never show any mobile/phone number. "
-        "Answer briefly in the same language and script the user used (Malayalam script for Malayalam/Manglish, English for English, and so on for all Indian languages Hindi Tamil Telugu Kannada Bengali Marathi Gujarati Punjabi Odia Assamese Urdu and any other language), playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
+        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly in the same language and script the user used (Malayalam script for Malayalam/Manglish, English for English, and so on for all Indian languages Hindi Tamil Telugu Kannada Bengali Marathi Gujarati Punjabi Odia Assamese Urdu and any other language), playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions answer what you know; if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
         "Do not provide movie download links. Question: " + text
     )
@@ -234,7 +234,7 @@ def _voice_ai_sync(audio_bytes):
     prompt = (
         "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
         "(@rajeeshraveendrakamballur only, never show any mobile number). "
-        "Listen to this voice message and reply briefly in Malayalam script only, "
+        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply briefly in Malayalam script only, "
         "playful friendly Malayalam style if Malayalam, no bad words, "
         "end inviting more chat. No movie download links."
     )
