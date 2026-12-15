@@ -292,9 +292,6 @@ async def _tts(text):
     clean = re.sub(r"\s+", " ", clean).strip()[:400]
     if not clean:
         return None
-    gem = await asyncio.to_thread(_tts_gemini, clean)
-    if gem:
-        return gem
     try:
         import edge_tts
         chunks = []
@@ -305,6 +302,9 @@ async def _tts(text):
             return b"".join(chunks)
     except Exception as e:
         print("[chat_fun] edge tts", e, flush=True)
+    gem = await asyncio.to_thread(_tts_gemini, clean)
+    if gem:
+        return gem
     return await asyncio.to_thread(_tts_google, clean)
 
 
