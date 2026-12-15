@@ -222,3 +222,79 @@ def _ai_sync(text: str):
 
 async def _ai_answer(text: str):
     return await asyncio.to_thread(_ai_sync, text)
+
+
+
+# Voice message -> voice reply (free: Gemini listens, Google TTS speaks)
+def _voice_ai_sync(audio_bytes):
+    import base64
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        return None
+    prompt = (
+        "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
+        "(@rajeeshraveendrakamballur only, never show any mobile number). "
+        "Listen to this voice message and reply briefly in the same language, "
+        "playful friendly Malayalam style if Malayalam, no bad words, "
+        "end inviting more chat. No movie download links."
+    )
+    try:
+        r = requests.post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+            json={"contents": [{"parts": [
+                {"text": prompt},
+                {"inline_data": {"mime_type": "audio/ogg",
+                                 "data": base64.b64encode(audio_bytes).decode()}},
+            ]}], "generationConfig": {"maxOutputTokens": 220, "temperature": 0.7}},
+            timeout=30,
+        )
+        if r.status_code != 200:
+            print("[chat_fun] voice Gemini", r.status_code, r.text[:200], flush=True)
+            return None
+        return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()[:600]
+    except Exception:
+        return None
+
+
+def _tts_sync(text):
+    clean = re.sub(r"[^\w\s.,!?;:'\"()\-]", " ", text, flags=re.UNICODE)
+    clean = re.sub(r"\s+", " ", clean).strip()[:400]
+    if not clean:
+        return None
+    try:
+        r = requests.get(
+            "https://translate.google.com/translate_tts",
+            params={"ie": "UTF-8", "q": clean, "tl": "ml", "client": "tw-ob"},
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=20,
+        )
+        if r.status_code == 200 and len(r.content) > 1000:
+            return r.content
+    except Exception:
+        pass
+    return None
+
+
+@Client.on_message((filters.group | filters.private) & filters.voice & filters.incoming, group=-1)
+async def voice_chat(client: Client, message: Message):
+    if not message.from_user or not _cooldown_ok(message.chat.id, message.from_user.id):
+        return
+    try:
+        path = await message.download()
+        with open(path, "rb") as fh:
+            audio = fh.read()
+        reply = await asyncio.to_thread(_voice_ai_sync, audio)
+        if not reply:
+            reply = "കേട്ടു ചക്കരേ! 😄 ഒന്നുകൂടി പറയാമോ, സിനിമയുടെ പേരാണെങ്കിൽ type ചെയ്താൽ ഞാൻ നോക്കാം 🎬"
+        mp3 = await asyncio.to_thread(_tts_sync, reply)
+        if mp3:
+            voice_path = str(path) + ".mp3"
+            with open(voice_path, "wb") as fh:
+                fh.write(mp3)
+            await message.reply_voice(voice_path, quote=True)
+        else:
+            await message.reply_text(reply, quote=True)
+    except Exception:
+        pass
+    raise StopPropagation
