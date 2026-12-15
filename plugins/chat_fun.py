@@ -238,8 +238,8 @@ def _voice_ai_sync(audio_bytes):
     prompt = (
         "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
         "(@rajeeshraveendrakamballur only, never show any mobile number). "
-        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply briefly in Malayalam script only, "
-        "playful friendly Malayalam style if Malayalam, no bad words, "
+        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply briefly in the SAME language and script as the voice message (Malayalam, Hindi, Tamil, Telugu, Kannada, English, Arabic, Urdu, Bengali, Marathi, Gujarati, Punjabi, Odia, Assamese, any language), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
+        "playful friendly, no bad words, "
         "end inviting more chat. No movie download links."
     )
     try:
@@ -299,7 +299,12 @@ async def _tts(text):
     try:
         import edge_tts
         chunks = []
-        async for chunk in edge_tts.Communicate(clean, "ml-IN-MidhunNeural").stream():
+        voice = "en-IN-PrabhatNeural"
+        for lo, hi, v in [(0x0D00, 0x0D7F, "ml-IN-MidhunNeural"), (0x0900, 0x097F, "hi-IN-MadhurNeural"), (0x0B80, 0x0BFF, "ta-IN-ValluvarNeural"), (0x0C00, 0x0C7F, "te-IN-MohanNeural"), (0x0C80, 0x0CFF, "kn-IN-GaganNeural"), (0x0980, 0x09FF, "bn-IN-BashkarNeural"), (0x0A80, 0x0AFF, "gu-IN-NiranjanNeural"), (0x0A00, 0x0A7F, "pa-IN-OjasNeural"), (0x0B00, 0x0B7F, "or-IN-SukantNeural"), (0x0600, 0x06FF, "ur-PK-AsadNeural")]:
+            if any(lo <= ord(ch) <= hi for ch in clean):
+                voice = v
+                break
+        async for chunk in edge_tts.Communicate(clean, voice).stream():
             if chunk["type"] == "audio":
                 chunks.append(chunk["data"])
         if chunks:
