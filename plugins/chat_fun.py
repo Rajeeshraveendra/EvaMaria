@@ -965,3 +965,27 @@ async def birthday_cmd(client, message):
     await message.reply_text(f"🎂 Birthday set ചക്കരേ: {day:02d}-{month:02d}. അന്ന് നിന്റെ language-ൽ ഞാൻ wish ചെയ്യും കേട്ടോ! ❤️" if lang == "ml" else f"🎂 Birthday set, friend: {day:02d}-{month:02d}. I will wish you on that day in your language! ❤️")
     await _bday_wish_now(client, user_id)
     raise StopPropagation
+
+
+# Mark wished before sending so handler + hourly loop cannot wish twice.
+async def _bday_wish_now(client, user_id, force=False):
+    from datetime import datetime as _dt, timezone as _tz, timedelta as _td2
+    doc = _birthdays.get(user_id)
+    if not doc:
+        return False
+    today = _dt.now(_tz(_td2(hours=4))).date()
+    if not force and (doc.get("day") != today.day or doc.get("month") != today.month):
+        return False
+    if not force and doc.get("wished_year") == today.year:
+        return False
+    doc = dict(doc)
+    doc["wished_year"] = today.year
+    _bday_save(user_id, doc)
+    lang = _user_language.get(user_id) or "ml"
+    try:
+        await client.send_message(user_id, _BDAY_WISH.get(lang, _BDAY_WISH["ml"]))
+    except Exception:
+        doc["wished_year"] = 0
+        _bday_save(user_id, doc)
+        return False
+    return True
