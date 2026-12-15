@@ -194,7 +194,7 @@ def _is_question(text: str) -> bool:
 
 
 def _fix_name(text):
-    import unicodedata; return unicodedata.normalize("NFC", text).replace("രാജേഷ്", "രജീഷ്").replace("കല്ലമ്പൂർ", "കമ്പല്ലൂർ").replace("Rajesh", "Rajeesh")
+    import unicodedata; return unicodedata.normalize("NFC", text).replace("രാജേഷ്", "രജീഷ്").replace("@rajeeshraveendrakamballur", "@RajeeshRaveendra").replace("t.me/rajeeshraveendrakamballur", "t.me/RajeeshRaveendra").replace("കല്ലമ്പൂർ", "കമ്പല്ലൂർ").replace("Rajesh", "Rajeesh")
 
 
 def _ai_sync(text: str, user_id=None):
