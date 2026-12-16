@@ -23,69 +23,69 @@ USER_COOLDOWN = 5
 
 REPLIES = {
     "greet": [
-        "ഹായ് ചക്കരേ! 😎 RRK Movies-ലേക്ക് സ്വാഗതം, popcorn ready ആണോ? 🍿",
+        "ഹായ് സുഹൃത്തേ! 😎 RRK Movies-ലേക്ക് സ്വാഗതം, popcorn ready ആണോ? 🍿",
         "ഹലോ ഹലോ! 🎬 ഞാൻ ഇവിടെത്തന്നെയുണ്ട്, സിനിമയുടെ പേര് പറഞ്ഞാൽ മതി!",
         "ഹായ് മുത്തേ! 😄 ഇന്ന് ഏത് സിനിമയാണ് മനസ്സിൽ?",
         "Hello hello! 👋 ചായ കുടിച്ചോ? ഇനി ഒരു സിനിമ ആകാം 🍿",
         "ഹായ്! 😎 ഞാൻ ഉറങ്ങിയിട്ടില്ല, നിങ്ങളെ കാത്തിരിക്കുകയായിരുന്നു!",
     ],
     "morning": [
-        "സുപ്രഭാതം ചക്കരേ! ☀️ നല്ലൊരു ദിവസം, നല്ലൊരു സിനിമ — രണ്ടും ആകട്ടെ! 🎬",
+        "സുപ്രഭാതം സുഹൃത്തേ! ☀️ നല്ലൊരു ദിവസം, നല്ലൊരു സിനിമ — രണ്ടും ആകട്ടെ! 🎬",
         "Good Morning! 🌅 ചായയും സിനിമയും, perfect combo അല്ലേ? ☕🍿",
         "സുപ്രഭാതം! 😄 ഇന്നത്തെ ആദ്യത്തെ സിനിമ ഏതാണ്?",
     ],
     "night": [
-        "ശുഭരാത്രി ചക്കരേ! 🌙 സ്വപ്നത്തിൽ സിനിമ കാണൂ, നാളെ വീണ്ടും വരൂ! 🎬",
+        "ശുഭരാത്രി സുഹൃത്തേ! 🌙 സ്വപ്നത്തിൽ സിനിമ കാണൂ, നാളെ വീണ്ടും വരൂ! 🎬",
         "Good Night! 😴 popcorn ബാക്കിയുണ്ടെങ്കിൽ നാളത്തേക്ക് വെക്കൂ 🍿",
         "ശുഭരാത്രി മുത്തേ! ✨ നാളെ പുതിയ സിനിമകളുമായി കാണാം!",
     ],
     "thanks": [
-        "സന്തോഷം ചക്കരേ! 🥰 നിങ്ങൾ happy ആണെങ്കിൽ ഞാനും happy!",
+        "സന്തോഷം സുഹൃത്തേ! 🥰 നിങ്ങൾ happy ആണെങ്കിൽ ഞാനും happy!",
         "You're welcome! 😎 ഇനിയും സിനിമ വേണമെങ്കിൽ വിളിച്ചാൽ മതി 🎬",
         "അയ്യോ, thanks ഒന്നും വേണ്ട മുത്തേ! 😄 Enjoy your movie 🍿",
         "സ്നേഹം മാത്രം! ❤️ RRK Movies എപ്പോഴും നിങ്ങളുടെ കൂടെയുണ്ട്!",
     ],
     "howareyou": [
-        "ഞാൻ super ആണ് ചക്കരേ! 😎 നിങ്ങളോ? സിനിമ കണ്ടോ ഇന്ന്?",
+        "ഞാൻ super ആണ് സുഹൃത്തേ! 😎 നിങ്ങളോ? സിനിമ കണ്ടോ ഇന്ന്?",
         "കിടിലൻ! 🎬 ദിവസം മുഴുവൻ സിനിമകളുടെ ഇടയിലാണ്, പിന്നെങ്ങനെ മോശമാകും? 😄",
         "I'm fine, thank you! 🍿 നിങ്ങൾക്ക് ഒരു നല്ല സിനിമ suggest ചെയ്യട്ടെ?",
     ],
     "botname": [
-        "വിളിച്ചോ ചക്കരേ? 😎 ഞാൻ RRK Movies bot, സിനിമയുടെ പേര് പറയൂ!",
+        "വിളിച്ചോ സുഹൃത്തേ? 😎 ഞാൻ RRK Movies bot, സിനിമയുടെ പേര് പറയൂ!",
         "ഇവിടെയുണ്ട് മുത്തേ! 🎬 എന്ത് വേണം, സിനിമയോ ഒരു തമാശയോ? 😄",
         "Yes yes, കേൾക്കുന്നുണ്ട്! 👋 popcorn എടുത്ത് ഇരിക്കൂ 🍿",
     ],
     "bye": [
-        "പോയിട്ട് വരൂ ചക്കരേ! 👋 നാളെ വീണ്ടും കാണാം 🎬",
+        "പോയിട്ട് വരൂ സുഹൃത്തേ! 👋 നാളെ വീണ്ടും കാണാം 🎬",
         "Bye bye! 😄 സിനിമ ഓർമ്മ വന്നാൽ നേരെ ഇങ്ങോട്ട് വരൂ!",
         "ശരി മുത്തേ, take care! ❤️ RRK Movies കാത്തിരിക്കും!",
     ],
     "love": [
-        "അയ്യോ ചക്കരേ, ഞാനും സ്നേഹിക്കുന്നു! 🥰 പക്ഷേ ആദ്യം ഒരു സിനിമ കാണാം 🎬",
+        "അയ്യോ സുഹൃത്തേ, ഞാനും സ്നേഹിക്കുന്നു! 🥰 പക്ഷേ ആദ്യം ഒരു സിനിമ കാണാം 🎬",
         "Love you too! ❤️ ഇനി popcorn പങ്കിടാമോ? 🍿😄",
     ],
     "joke": [
         "ഒരു തമാശ പറയട്ടെ? 😄 സിനിമ തിയേറ്ററിൽ പോയി, ticket എടുക്കാൻ മറന്നു... പിന്നെ RRK-യിൽ വന്നു! 🎬",
         "എന്തുകൊണ്ടാണ് bot എപ്പോഴും happy? 😎 കാരണം അവന് popcorn സൗജന്യമാണ്! 🍿",
-        "ചക്കരേ, ഞാൻ ഒരു സിനിമയായിരുന്നെങ്കിൽ പേര് 'RRK: The Happy Bot' എന്നാകുമായിരുന്നു! 🎬😄",
+        "സുഹൃത്തേ, ഞാൻ ഒരു സിനിമയായിരുന്നെങ്കിൽ പേര് 'RRK: The Happy Bot' എന്നാകുമായിരുന്നു! 🎬😄",
     ],
     "whoami": [
-        "ഞാൻ RRK Movies bot ആണ് ചക്കരേ! 😎 സിനിമയും തമാശയും എന്റെ ജോലി 🎬",
+        "ഞാൻ RRK Movies bot ആണ് സുഹൃത്തേ! 😎 സിനിമയും തമാശയും എന്റെ ജോലി 🎬",
         "ഞാനോ? നിന്റെ സ്വന്തം RRK bot മുത്തേ! 🥰",
     ],
     "owner": [
-        "എന്റെ ബോസ് Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) ആണ് ചക്കരേ! 😎🎬\n👤 @RajeeshRaveendra",
+        "എന്റെ ബോസ് Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) ആണ് സുഹൃത്തേ! 😎🎬\n👤 @RajeeshRaveendra",
         "ബോസ് ആരാണെന്നോ? Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) മുത്തേ! 🥰\n👤 @RajeeshRaveendra",
     ],
     "filmq": [
-        "Film-ന്റെ പേര് പറയൂ ചക്കരേ 🎬 OTT / release details ഞാൻ പറഞ്ഞു തരാം! 🍿",
+        "Film-ന്റെ പേര് പറയൂ സുഹൃത്തേ 🎬 OTT / release details ഞാൻ പറഞ്ഞു തരാം! 🍿",
         "ഏത് film ആണ് മുത്തേ? 😎 പേര് ഇട്ടാൽ OTT വിവരം കാണിക്കാം!",
     ],
     "generic": [
-        "ഹ്മ്, രസകരം ചക്കരേ! 😄 സിനിമയുടെ പേര് പറഞ്ഞാൽ ഞാൻ നോക്കാം 🎬",
+        "ഹ്മ്, രസകരം സുഹൃത്തേ! 😄 സിനിമയുടെ പേര് പറഞ്ഞാൽ ഞാൻ നോക്കാം 🎬",
         "കേട്ടു മുത്തേ! 😎 ഇനി ഒരു സിനിമ ആകാമോ? 🍿",
         "അതെ അതെ! 👋 വേറെ എന്തെങ്കിലും വേണോ, സിനിമയോ തമാശയോ?",
-        "ഞാൻ ഇവിടെയുണ്ട് ചക്കരേ! 🎬 പറയൂ, എന്താണ് പ്ലാൻ?",
+        "ഞാൻ ഇവിടെയുണ്ട് സുഹൃത്തേ! 🎬 പറയൂ, എന്താണ് പ്ലാൻ?",
     ],
 }
 
@@ -115,7 +115,7 @@ def _match_key(text: str):
         return "whoami"
     if any(w in t for w in ("ott","release","trailer","എപ്പോൾ വരും","eppol varum")):
         return "filmq"
-    chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","para","പറ","parayedi","parayeda","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","etha","ഏതാ","ullathu","ഉള്ളത്","aara","aaraa","ആരാ","aaranu","ആരാണ്","chakare","ചക്കരേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
+    chat_words = ("entha","എന്താ","sugam","സുഖം","ok","okay","ശരി","athe","അതെ","illa","ഇല്ല","pinne","പിന്നെ","parayu","പറയൂ","para","പറ","parayedi","parayeda","kollam","കൊള്ളാം","super","nice","good","bad","mosham","മോശം","evide","എവിടെ","eppol","എപ്പോൾ","enthina","എന്തിനാ","aano","ആണോ","alle","അല്ലേ","etha","ഏതാ","ullathu","ഉള്ളത്","aara","aaraa","ആരാ","aaranu","ആരാണ്","chakare","സുഹൃത്തേ","muthe","മുത്തേ","podi","പോടീ","hala","ഹല","haha","😂","😄","🥰","❤️")
     words = t.replace("?"," ").replace("!"," ").split()
     if words and len(words) <= 4 and any(w in chat_words for w in words):
         return "generic"
@@ -170,7 +170,7 @@ async def funny_chat(client: Client, message: Message):
 
     reply = random.choice(REPLIES[key])
     if key not in ("filmq", "generic"):
-        reply += "\n\nവേറെ എന്തെങ്കിലും ചോദിക്കാനുണ്ടോ ചക്കരേ? 😊 എന്നോട് chat ചെയ്യാം കേട്ടോ!"
+        reply += "\n\nവേറെ എന്തെങ്കിലും ചോദിക്കാനുണ്ടോ സുഹൃത്തേ? 😊 എന്നോട് chat ചെയ്യാം കേട്ടോ!"
     if key in ("filmq", "generic") or _user_language.get(message.from_user.id) not in (None, "ml"):
         ai = await _ai_answer(text, message.from_user.id)
         if ai:
@@ -204,7 +204,7 @@ def _ai_sync(text: str, user_id=None):
     prompt = (
         _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account always written exactly as clickable @RajeeshRaveendra in Latin letters, never Malayalam transliteration of the account, only that account, never show any mobile/phone number. "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly, playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
-        "For film/OTT/release questions verify cast, director and year carefully before answering; if unsure say you are not sure, never invent cast, director or year. Example: Lelam hero is Suresh Gopi, not Mohanlal. For new OTT release movies, give details in a clear format: Movie, Language, OTT Platform, Release Date, Genre, Cast, Director; verify date and platform carefully, if unsure say unsure, never invent date or platform. if unsure say exactly: അത് എനിക്കറിയില്ല ചക്കരേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
+        "For film/OTT/release questions verify cast, director and year carefully before answering; if unsure say you are not sure, never invent cast, director or year. Example: Lelam hero is Suresh Gopi, not Mohanlal. For new OTT release movies, give details in a clear format: Movie, Language, OTT Platform, Release Date, Genre, Cast, Director; verify date and platform carefully, if unsure say unsure, never invent date or platform. if unsure say exactly: അത് എനിക്കറിയില്ല സുഹൃത്തേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
         "Answer in complete sentences only, never stop mid-sentence; keep it short enough to finish. Malayalam replies must use correct Malayalam spelling and native script only, boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ. Do not provide movie download links. " + _OTT_RULE + _FILM_RULE + " Question: " + text
     )
     try:
@@ -238,7 +238,7 @@ def _voice_ai_sync(audio_bytes, user_id=None):
     prompt = (
         _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss Rajeesh Raveendra Kamballur "
         "(@RajeeshRaveendra only, never show any mobile number). "
-        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 very short sentences, each under 8 words, only simple easy everyday words, never say koottukare or കൂട്ടുകാരേ or കൂട്ടുകാരൻ, say ചക്കരേ instead, avoid long or hard words, separated by a full stop, commas for pauses, no abbreviations in any language, no English words in non-English replies, no usernames, no digits (write RRK Movies in the reply language script, boss name in the reply language script, spell numbers as words), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
+        "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Listen to this voice message and reply in max 2 very short sentences, each under 8 words, only simple easy everyday words, never say koottukare or കൂട്ടുകാരേ or കൂട്ടുകാരൻ, say സുഹൃത്തേ instead, avoid long or hard words, separated by a full stop, commas for pauses, no abbreviations in any language, no English words in non-English replies, no usernames, no digits (write RRK Movies in the reply language script, boss name in the reply language script, spell numbers as words), boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ in Malayalam / Rajeesh Raveendra Kamballur otherwise, never mobile number, "
         "Verify film cast, director and year carefully; if unsure say you are not sure, never invent cast, director or year. Lelam hero is Suresh Gopi, not Mohanlal. For new OTT releases give movie, platform and date only if sure, else say unsure. playful friendly, no bad words, "
         "If asked OTT release etha or new OTT movies, do NOT invent or list movies; say latest OTT list boss will update and ask boss. end inviting more chat. No movie download links."
     )
@@ -342,7 +342,7 @@ async def voice_chat(client: Client, message: Message):
             audio = fh.read()
         reply = await asyncio.to_thread(_voice_ai_sync, audio, message.from_user.id)
         if not reply:
-            reply = "കേട്ടു ചക്കരേ! 😄 ഒന്നുകൂടി പറയാമോ, സിനിമയുടെ പേരാണെങ്കിൽ type ചെയ്താൽ ഞാൻ നോക്കാം 🎬"
+            reply = "കേട്ടു സുഹൃത്തേ! 😄 ഒന്നുകൂടി പറയാമോ, സിനിമയുടെ പേരാണെങ്കിൽ type ചെയ്താൽ ഞാൻ നോക്കാം 🎬"
         reply = _fix_name(reply)
         mp3 = await _tts(_with_followup(reply, message.from_user.id), message.from_user.id)
         if mp3:
@@ -374,7 +374,7 @@ LANGUAGES = {
     "bn": ("Bengali", "বাংলা", "bn-IN-TanishaaNeural", "bn"),
 }
 _LANG_CONFIRM = {
-    "ml": "✅ ഭാഷ മലയാളം ആക്കി ചക്കരേ! ഇനി chat-ഉം voice-ഉം മലയാളത്തിൽ തന്നെ 😎",
+    "ml": "✅ ഭാഷ മലയാളം ആക്കി സുഹൃത്തേ! ഇനി chat-ഉം voice-ഉം മലയാളത്തിൽ തന്നെ 😎",
     "en": "✅ Language set to English! Chat and voice replies will now be in English 😎",
     "hi": "✅ भाषा हिन्दी कर दी! अब chat और voice जवाब हिन्दी में मिलेंगे 😎",
     "ta": "✅ மொழி தமிழ் ஆக்கப்பட்டது! இனி chat மற்றும் voice பதில்கள் தமிழில் 😎",
@@ -413,7 +413,7 @@ def _lang_instruction(user_id):
         name, native = LANGUAGES[code][0], LANGUAGES[code][1]
         extra = ""
         if code == "ml":
-            extra = "Use correct natural Malayalam in native Malayalam script only, never Manglish or romanisation; keep every vowel sign, chillu and conjunct intact and correctly spelled. Use simple easy everyday words only, never say koottukare or കൂട്ടുകാരേ, say ചക്കരേ instead, avoid long or hard words. Use very short simple sentences with full stops and commas for pauses. No abbreviations, no English words, no usernames, no digits; spell numbers as Malayalam words. "
+            extra = "Use correct natural Malayalam in native Malayalam script only, never Manglish or romanisation; keep every vowel sign, chillu and conjunct intact and correctly spelled. Use simple easy everyday words only, never say koottukare or കൂട്ടുകാരേ, say സുഹൃത്തേ instead, avoid long or hard words. Use very short simple sentences with full stops and commas for pauses. No abbreviations, no English words, no usernames, no digits; spell numbers as Malayalam words. "
         return (f"IMPORTANT LANGUAGE RULE: Reply ONLY in {name} ({native}), in its usual native script, even if the user writes or speaks another language. Use short clear sentences, full stops and commas for pauses, no abbreviations, no usernames, no digits; spell numbers as words. " + extra)
     return ("Reply in the same language and script the user used, auto-detecting it (Malayalam script for Malayalam/Manglish, English for English, Hindi, Tamil, Telugu, Kannada, Arabic, Urdu, Bengali or any other language). If Malayalam, use correct natural Malayalam in native Malayalam script only, never Manglish; keep every vowel sign, chillu and conjunct intact. ")
 
@@ -456,7 +456,7 @@ def _prepare_tts(text, user_id=None):
     non_latin = sum(1 for ch in clean if ord(ch) > 0x024F)
     latin = sum(1 for ch in clean if ch.isascii() and ch.isalpha())
     if code == "ml" or any("\u0d00" <= ch <= "\u0d7f" for ch in clean):
-        for en, ml in [("കൂട്ടുകാരേ", "ചക്കരേ"), ("കൂട്ടുകാരൻ", "ചക്കര"), ("കൂട്ടുകാരി", "ചക്കര"), ("കൂട്ടുകാർ", "ചക്കര"), ("koottukare", "ചക്കരേ"), ("Koottukare", "ചക്കരേ"), ("RRK Movies", "ആർആർകെ മൂവീസ്"), ("RRK", "ആർആർകെ"), ("Movies", "മൂവീസ്"), ("Movie", "സിനിമ"), ("movie", "സിനിമ"), ("OTT", "ഒടിടി"), ("HD", "എച്ച്ഡി"), ("Boss", "ബോസ്"), ("boss", "ബോസ്")]:
+        for en, ml in [("കൂട്ടുകാരേ", "സുഹൃത്തേ"), ("കൂട്ടുകാരൻ", "സുഹൃത്ത്"), ("കൂട്ടുകാരി", "സുഹൃത്ത്"), ("കൂട്ടുകാർ", "സുഹൃത്ത്"), ("koottukare", "സുഹൃത്തേ"), ("Koottukare", "സുഹൃത്തേ"), ("RRK Movies", "ആർആർകെ മൂവീസ്"), ("RRK", "ആർആർകെ"), ("Movies", "മൂവീസ്"), ("Movie", "സിനിമ"), ("movie", "സിനിമ"), ("OTT", "ഒടിടി"), ("HD", "എച്ച്ഡി"), ("Boss", "ബോസ്"), ("boss", "ബോസ്")]:
             clean = clean.replace(en, ml)
     if (code and code != "en") or non_latin > latin:
         clean = re.sub(r"[A-Za-z]+", "", clean)
@@ -473,7 +473,7 @@ def _prepare_tts(text, user_id=None):
 
 # Friendly follow-up in the user's language (chat + voice).
 _FOLLOWUP = {
-    "ml": "വേറെ എന്തെങ്കിലും വേണോ ചക്കരേ? 😊",
+    "ml": "വേറെ എന്തെങ്കിലും വേണോ സുഹൃത്തേ? 😊",
     "en": "Anything else you need, friend? 😊",
     "hi": "और कुछ चाहिए दोस्त? 😊",
     "ta": "வேறு ஏதாவது வேண்டுமா நண்பா? 😊",
@@ -484,7 +484,7 @@ _FOLLOWUP = {
     "bn": "আর কিছু লাগবে বন্ধু? 😊",
 }
 _CHAT_HELLO = {
-    "ml": "ഹലോ ചക്കരേ! 😊 ഞാൻ ഇവിടെ തന്നെയുണ്ട്. എന്ത് വേണമെങ്കിലും ചോദിക്കൂ, voice അയച്ചാലും മറുപടി തരാം.",
+    "ml": "ഹലോ സുഹൃത്തേ! 😊 ഞാൻ ഇവിടെ തന്നെയുണ്ട്. എന്ത് വേണമെങ്കിലും ചോദിക്കൂ, voice അയച്ചാലും മറുപടി തരാം.",
     "en": "Hello friend! 😊 I am right here. Ask me anything, or send a voice message.",
     "hi": "हैलो दोस्त! 😊 मैं यहीं हूँ। कुछ भी पूछो, या voice message भेजो।",
     "ta": "வணக்கம் நண்பா! 😊 நான் இங்கேதான் இருக்கிறேன். எதையும் கேளுங்கள், அல்லது voice அனுப்புங்கள்.",
@@ -599,7 +599,7 @@ def _ai_sync(text: str, user_id=None):
     if generic_ott:
         if _user_language.get(user_id) == "en":
             return "Friend, I have no live OTT data, so I will not invent a list. The latest OTT list will be updated by boss. Please ask boss here: @RajeeshRaveendra 😊"
-        return "ചക്കരേ, എനിക്ക് live OTT വിവരം ഇല്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ഏറ്റവും പുതിയ OTT release list ബോസ് update ചെയ്യും. കൃത്യമായ list-നു ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
+        return "സുഹൃത്തേ, എനിക്ക് live OTT വിവരം ഇല്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ഏറ്റവും പുതിയ OTT release list ബോസ് update ചെയ്യും. കൃത്യമായ list-നു ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
     return _orig_ai_sync(text, user_id)
 
 
@@ -619,7 +619,7 @@ def _ai_sync(text: str, user_id=None):
     if any(w in t for w in ("mayan", "maayan", "മായൻ")) and "mayookham" not in t:
         if _user_language.get(user_id) == "en":
             return "Friend, Mayan Chapter 1 is Jayasurya's new film 😊 Director: Jithin K Jose. Theatre release: 3 December 2026. OTT: JioHotstar, date TBA, not announced yet. This is not the old film Mayookham."
-        return "ചക്കരേ, Mayan Chapter 1 Jayasurya-യുടെ പുതിയ film ആണ് 😊 Director: Jithin K Jose. Theatre release: 3 December 2026. OTT: JioHotstar, date TBA, ഇതുവരെ announced അല്ല കേട്ടോ. ഇത് പഴയ Mayookham film അല്ല."
+        return "സുഹൃത്തേ, Mayan Chapter 1 Jayasurya-യുടെ പുതിയ film ആണ് 😊 Director: Jithin K Jose. Theatre release: 3 December 2026. OTT: JioHotstar, date TBA, ഇതുവരെ announced അല്ല കേട്ടോ. ഇത് പഴയ Mayookham film അല്ല."
     return _orig_ai_sync2(text, user_id)
 
 
@@ -680,8 +680,8 @@ def _ott_list_sync(user_id=None):
     if not rows:
         if en:
             return "Friend, the live OTT list is not loading right now, so I will not invent one. Please ask boss here: @RajeeshRaveendra 😊"
-        return "ചക്കരേ, live OTT list ഇപ്പോൾ load ആകുന്നില്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
-    head = "🎬 New OTT releases (live list from TMDB, India)" if en else "🎬 പുതിയ OTT releases ചക്കരേ (TMDB live list, India)"
+        return "സുഹൃത്തേ, live OTT list ഇപ്പോൾ load ആകുന്നില്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
+    head = "🎬 New OTT releases (live list from TMDB, India)" if en else "🎬 പുതിയ OTT releases സുഹൃത്തേ (TMDB live list, India)"
     lines = [head]
     for title, lang, platform, rdate in rows:
         lines.append(f"🎬 Movie: {title} | Language: {lang} | Platform: {platform} | Date: {rdate}")
@@ -762,7 +762,7 @@ def _ott_rows2_sync():
     return None
 def _ott_caption(rows, user_id=None):
     en = _user_language.get(user_id) == "en"
-    head = "🎬 New OTT releases (TMDB live, India, Malayalam first)" if en else "🎬 പുതിയ OTT releases ചക്കരേ (TMDB live, India, Malayalam first)"
+    head = "🎬 New OTT releases (TMDB live, India, Malayalam first)" if en else "🎬 പുതിയ OTT releases സുഹൃത്തേ (TMDB live, India, Malayalam first)"
     lines = [head]
     for r in rows:
         lines.append(f"🎬 Movie: {r['title']} | Language: {r['lang']} | Platform: {r['platform']} | Date: {r['date']} | ⭐ Rating: {r['rating']}")
@@ -773,7 +773,7 @@ def _ott_list_sync(user_id=None):
     if not rows:
         if _user_language.get(user_id) == "en":
             return "Friend, the live OTT list is not loading right now, so I will not invent one. Please ask boss here: @RajeeshRaveendra 😊"
-        return "ചക്കരേ, live OTT list ഇപ്പോൾ load ആകുന്നില്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
+        return "സുഹൃത്തേ, live OTT list ഇപ്പോൾ load ആകുന്നില്ല, അതുകൊണ്ട് തെറ്റായ list ഞാൻ ഉണ്ടാക്കി പറയില്ല കേട്ടോ 😊 ബോസിനോട് ചോദിക്കൂ: @RajeeshRaveendra"
     return _ott_caption(rows, user_id)
 @Client.on_message(filters.regex(r"(?i)^\s*(new|latest|recent|upcoming|puthiya|ott)\b[^?]{0,40}\bott\b[^?]{0,30}(list|etha|thaa|release|movies)?\s*\??$") & ~filters.bot, group=-3)
 async def ott_list_photo(client, message):
@@ -801,7 +801,7 @@ _ML_FIXES = [
     ("രാജീഷ്", "രജീഷ്"), ("രജേഷ്", "രജീഷ്"), ("രവീന്ദ്രൻ", "രവീന്ദ്ര"),
     ("കമ്പലൂർ", "കമ്പല്ലൂർ"), ("കമ്പല്ലൂര", "കമ്പല്ലൂർ"),
     ("രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ", "രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ"),
-    ("കൂട്ടുകാരേ", "ചക്കരേ"), ("കൂട്ടുകാരൻ", "ചക്കര"), ("കൂട്ടുകാരി", "ചക്കര"),
+    ("കൂട്ടുകാരേ", "സുഹൃത്തേ"), ("കൂട്ടുകാരൻ", "സുഹൃത്ത്"), ("കൂട്ടുകാരി", "സുഹൃത്ത്"),
 ]
 def _complete_reply(reply):
     if not reply or "Movie:" in reply:
@@ -823,11 +823,11 @@ def _ai_sync(text: str, user_id=None):
     if any(w in t for w in ("admin", "owner", "boss", "ഉടമസ്ഥൻ", "അഡ്മിൻ")) and any(w in t for w in ("aara", "aaraani", "aaranu", "who", "ആരാ", "ആരാണ്", "name", "account", "para")):
         if en:
             return "Friend, my boss and admin is Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ). You can reach boss here: @RajeeshRaveendra 😊"
-        return "ചക്കരേ, എന്റെ ബോസും അഡ്മിനും രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ ആണ് 😊 ബോസിനെ ഇവിടെ കിട്ടും: @RajeeshRaveendra"
+        return "സുഹൃത്തേ, എന്റെ ബോസും അഡ്മിനും രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ ആണ് 😊 ബോസിനെ ഇവിടെ കിട്ടും: @RajeeshRaveendra"
     if t in ("entha", "enthaanu", "എന്താ", "എന്താണ്", "entha vishesham"):
         if en:
             return "All good here, friend 😊 Tell me, which movie are you looking for today?"
-        return "എല്ലാം സുഖം തന്നെ ചക്കരേ 😊 പറയൂ, ഇന്ന് ഏത് സിനിമയാണ് വേണ്ടത്?"
+        return "എല്ലാം സുഖം തന്നെ സുഹൃത്തേ 😊 പറയൂ, ഇന്ന് ഏത് സിനിമയാണ് വേണ്ടത്?"
     return _complete_reply(_orig_ai_sync4(text, user_id))
 
 
@@ -836,7 +836,7 @@ _birthdays = {}
 _bday_client = None
 _bday_task_started = False
 _BDAY_WISH = {
-    "ml": "🎂 ജന്മദിനാശംസകൾ ചക്കരേ! 🎉 ഇന്ന് നിന്റെ പ്രത്യേക ദിവസമാണ്. സന്തോഷവും ആരോഗ്യവും നിറഞ്ഞ ഒരു വർഷം ആശംസിക്കുന്നു. RRK Movies-ന്റെ സ്നേഹം എപ്പോഴും കൂടെയുണ്ട്! ❤️",
+    "ml": "🎂 ജന്മദിനാശംസകൾ സുഹൃത്തേ! 🎉 ഇന്ന് നിന്റെ പ്രത്യേക ദിവസമാണ്. സന്തോഷവും ആരോഗ്യവും നിറഞ്ഞ ഒരു വർഷം ആശംസിക്കുന്നു. RRK Movies-ന്റെ സ്നേഹം എപ്പോഴും കൂടെയുണ്ട്! ❤️",
     "en": "🎂 Happy Birthday, friend! 🎉 Today is your special day. Wishing you a year full of happiness and health. Lots of love from RRK Movies! ❤️",
     "hi": "🎂 जन्मदिन मुबारक हो दोस्त! 🎉 आज आपका खास दिन है। खुशियों और सेहत भरा साल हो। RRK Movies की तरफ से ढेर सारा प्यार! ❤️",
     "ta": "🎂 பிறந்தநாள் வாழ்த்துகள் நண்பா! 🎉 இன்று உன் சிறப்பு நாள். மகிழ்ச்சியும் ஆரோக்கியமும் நிறைந்த ஆண்டு அமையட்டும். RRK Movies அன்புடன்! ❤️",
@@ -946,23 +946,23 @@ async def birthday_cmd(client, message):
                 col.delete_one({"_id": user_id})
             except Exception:
                 pass
-        await message.reply_text("Birthday removed ചക്കരേ 😊" if lang == "ml" else "Birthday removed, friend 😊")
+        await message.reply_text("Birthday removed സുഹൃത്തേ 😊" if lang == "ml" else "Birthday removed, friend 😊")
         raise StopPropagation
     if not arg:
         doc = _birthdays.get(user_id)
         if doc:
-            txt = f"🎂 നിന്റെ birthday: {doc['day']:02d}-{doc['month']:02d} ചക്കരേ. അന്ന് ഞാൻ wish ചെയ്യും കേട്ടോ! മാറ്റാൻ /birthday DD-MM എന്ന് അയക്കൂ." if lang == "ml" else f"🎂 Your birthday: {doc['day']:02d}-{doc['month']:02d}, friend. I will wish you on that day! To change it, send /birthday DD-MM."
+            txt = f"🎂 നിന്റെ birthday: {doc['day']:02d}-{doc['month']:02d} സുഹൃത്തേ. അന്ന് ഞാൻ wish ചെയ്യും കേട്ടോ! മാറ്റാൻ /birthday DD-MM എന്ന് അയക്കൂ." if lang == "ml" else f"🎂 Your birthday: {doc['day']:02d}-{doc['month']:02d}, friend. I will wish you on that day! To change it, send /birthday DD-MM."
         else:
-            txt = "🎂 ചക്കരേ, നിന്റെ birthday set ചെയ്യാൻ /birthday DD-MM എന്ന് അയക്കൂ. ഉദാഹരണം: /birthday 16-12. അന്ന് നിന്റെ language-ൽ ഞാൻ wish ചെയ്യും!" if lang == "ml" else "🎂 Friend, set your birthday with /birthday DD-MM. Example: /birthday 16-12. I will wish you on that day in your language!"
+            txt = "🎂 സുഹൃത്തേ, നിന്റെ birthday set ചെയ്യാൻ /birthday DD-MM എന്ന് അയക്കൂ. ഉദാഹരണം: /birthday 16-12. അന്ന് നിന്റെ language-ൽ ഞാൻ wish ചെയ്യും!" if lang == "ml" else "🎂 Friend, set your birthday with /birthday DD-MM. Example: /birthday 16-12. I will wish you on that day in your language!"
         await message.reply_text(txt)
         raise StopPropagation
     parsed = _parse_birthday(arg)
     if not parsed:
-        await message.reply_text("ചക്കരേ, date മനസ്സിലായില്ല. /birthday DD-MM എന്ന് അയക്കൂ, ഉദാഹരണം /birthday 16-12 😊" if lang == "ml" else "Friend, I could not understand that date. Send /birthday DD-MM, example /birthday 16-12 😊")
+        await message.reply_text("സുഹൃത്തേ, date മനസ്സിലായില്ല. /birthday DD-MM എന്ന് അയക്കൂ, ഉദാഹരണം /birthday 16-12 😊" if lang == "ml" else "Friend, I could not understand that date. Send /birthday DD-MM, example /birthday 16-12 😊")
         raise StopPropagation
     day, month = parsed
     _bday_save(user_id, {"day": day, "month": month, "wished_year": 0})
-    await message.reply_text(f"🎂 Birthday set ചക്കരേ: {day:02d}-{month:02d}. അന്ന് നിന്റെ language-ൽ ഞാൻ wish ചെയ്യും കേട്ടോ! ❤️" if lang == "ml" else f"🎂 Birthday set, friend: {day:02d}-{month:02d}. I will wish you on that day in your language! ❤️")
+    await message.reply_text(f"🎂 Birthday set സുഹൃത്തേ: {day:02d}-{month:02d}. അന്ന് നിന്റെ language-ൽ ഞാൻ wish ചെയ്യും കേട്ടോ! ❤️" if lang == "ml" else f"🎂 Birthday set, friend: {day:02d}-{month:02d}. I will wish you on that day in your language! ❤️")
     await _bday_wish_now(client, user_id)
     raise StopPropagation
 
@@ -989,3 +989,14 @@ async def _bday_wish_now(client, user_id, force=False):
         _bday_save(user_id, doc)
         return False
     return True
+
+
+# Never use the removed pet name in any reply; friendly neutral instead.
+_ML_FIXES += [("ചക്കരേ", "സുഹൃത്തേ"), ("ചക്കര", "സുഹൃത്ത്"), ("chakkare", "friend"), ("Chakkare", "Friend")]
+_orig_prepare_tts = _prepare_tts
+def _prepare_tts(text, user_id=None):
+    text = (text or "").replace("ചക്കരേ", "സുഹൃത്തേ").replace("ചക്കര", "സുഹൃത്ത്")
+    return _orig_prepare_tts(text, user_id)
+_orig_fix_name = _fix_name
+def _fix_name(text):
+    return _orig_fix_name(text).replace("ചക്കരേ", "സുഹൃത്തേ").replace("ചക്കര", "സുഹൃത്ത്").replace("chakkare", "friend").replace("Chakkare", "Friend")
