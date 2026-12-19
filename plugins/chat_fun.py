@@ -1078,6 +1078,8 @@ async def _quiz_expire(client, chat_id, msg_id):
         pass
 @Client.on_message(filters.command('quiz') & (filters.group | filters.private) & filters.incoming, group=-2)
 async def quiz_cmd(client, message):
+    if message.chat.id < 0:  # quiz private chat only: silently ignore groups
+        raise StopPropagation
     chat_id = message.chat.id
     st = _quiz_active.get(chat_id)
     if st and time.time() < st['expires']:
@@ -1100,6 +1102,9 @@ async def quiz_cmd(client, message):
 @Client.on_callback_query(filters.regex('^quiz:'), group=-2)
 async def quiz_cb(client, query):
     chat_id = query.message.chat.id if query.message else None
+    if chat_id is not None and chat_id < 0:  # quiz private chat only
+        await query.answer()
+        raise StopPropagation
     st = _quiz_active.get(chat_id)
     if not st or not query.message or st.get('msg_id') != query.message.id or time.time() >= st['expires']:
         await query.answer('സുഹൃത്തേ, ഈ ചോദ്യം കഴിഞ്ഞു 😅 പുതിയതിന് /quiz അയക്കൂ!', show_alert=True)
@@ -1130,6 +1135,8 @@ async def quiz_cb(client, query):
 
 @Client.on_message(filters.command('score') & (filters.group | filters.private) & filters.incoming, group=-2)
 async def quiz_score_cmd(client, message):
+    if message.chat.id < 0:  # quiz private chat only: silently ignore groups
+        raise StopPropagation
     rows = await asyncio.to_thread(_quiz_top)
     if not rows:
         await message.reply_text('🏆 സുഹൃത്തേ, ഇതുവരെ ആരും point നേടിയിട്ടില്ല 😄 "എന്താ കഥ" — /quiz തുടങ്ങി ആദ്യത്തെ point നിങ്ങൾ എടുക്കൂ! 🎬', quote=True)
