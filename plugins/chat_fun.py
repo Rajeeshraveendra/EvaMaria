@@ -23,32 +23,29 @@ USER_COOLDOWN = 5
 
 REPLIES = {
     "greet": [
-        "ഹായ് സുഹൃത്തേ! 😎 RRK Movies-ലേക്ക് സ്വാഗതം, popcorn ready ആണോ? 🍿",
-        "ഹലോ ഹലോ! 🎬 ഞാൻ ഇവിടെത്തന്നെയുണ്ട്, സിനിമയുടെ പേര് പറഞ്ഞാൽ മതി!",
-        "ഹായ് മുത്തേ! 😄 ഇന്ന് ഏത് സിനിമയാണ് മനസ്സിൽ?",
-        "Hello hello! 👋 ചായ കുടിച്ചോ? ഇനി ഒരു സിനിമ ആകാം 🍿",
-        "ഹായ്! 😎 ഞാൻ ഉറങ്ങിയിട്ടില്ല, നിങ്ങളെ കാത്തിരിക്കുകയായിരുന്നു!",
+        'ഹായ് സുഹൃത്തേ! 😎 "പോ മോനേ ദിനേശാ" എന്ന് പറയാൻ വരട്ടെ, ആദ്യം പറയൂ — ഇന്ന് ഏത് സിനിമയാണ് മനസ്സിൽ? 🍿',
+        'ഹായ് സുഹൃത്തേ! 😄 "എന്താ കഥ" എന്ന് ചോദിക്കട്ടെ — ഇന്ന് ഏത് സിനിമ കാണാനാണ് പ്ലാൻ? 🍿',
+        'ഹലോ സുഹൃത്തേ! 👋 "കണ്ടില്ലേ കളി" — RRK Movies-ൽ popcorn ready ആണ്, സിനിമയുടെ പേര് പറയൂ 🎬',
     ],
     "morning": [
-        "സുപ്രഭാതം സുഹൃത്തേ! ☀️ നല്ലൊരു ദിവസം, നല്ലൊരു സിനിമ — രണ്ടും ആകട്ടെ! 🎬",
-        "Good Morning! 🌅 ചായയും സിനിമയും, perfect combo അല്ലേ? ☕🍿",
-        "സുപ്രഭാതം! 😄 ഇന്നത്തെ ആദ്യത്തെ സിനിമ ഏതാണ്?",
+        'സുപ്രഭാതം സുഹൃത്തേ! ☀️ "അമ്പട കേമാ" എന്ന് പറയുന്ന പോലൊരു ദിവസമാകട്ടെ ഇന്ന്. ചായ കുടിച്ചോ, അതോ നേരെ സിനിമയിലേക്കോ? 🎬',
+        'സുപ്രഭാതം സുഹൃത്തേ! 🌅 "സവാരി ഗിരി ഗിരി" എന്ന് പറഞ്ഞ് ദിവസം തുടങ്ങാം, ആദ്യം ചായ പിന്നെ സിനിമ ☕🎬',
+        'Good morning സുഹൃത്തേ! ☀️ "അമ്പട കേമാ" — ഇന്നത്തെ ആദ്യത്തെ സിനിമ ഏതാണ്? 🍿',
     ],
     "night": [
-        "ശുഭരാത്രി സുഹൃത്തേ! 🌙 സ്വപ്നത്തിൽ സിനിമ കാണൂ, നാളെ വീണ്ടും വരൂ! 🎬",
-        "Good Night! 😴 popcorn ബാക്കിയുണ്ടെങ്കിൽ നാളത്തേക്ക് വെക്കൂ 🍿",
-        "ശുഭരാത്രി മുത്തേ! ✨ നാളെ പുതിയ സിനിമകളുമായി കാണാം!",
+        'ശുഭരാത്രി സുഹൃത്തേ! 🌙 "എന്താ കഥ" എന്ന് ചോദിക്കാൻ നാളെ വരൂ, സ്വപ്നത്തിൽ ഒരു മരണമാസ് സിനിമ കാണൂ 😴🍿',
+        'ശുഭരാത്രി സുഹൃത്തേ! 😴 "കാത്തിരിക്കൂ, കാണാം" — നാളെ പുതിയ സിനിമകളുമായി വരാം 🍿',
+        'Good night സുഹൃത്തേ! 🌙 "എന്താ കഥ" ബാക്കി നാളെ, ഇപ്പോൾ സുഖമായി ഉറങ്ങൂ 😊',
     ],
     "thanks": [
-        "സന്തോഷം സുഹൃത്തേ! 🥰 നിങ്ങൾ happy ആണെങ്കിൽ ഞാനും happy!",
-        "You're welcome! 😎 ഇനിയും സിനിമ വേണമെങ്കിൽ വിളിച്ചാൽ മതി 🎬",
-        "അയ്യോ, thanks ഒന്നും വേണ്ട മുത്തേ! 😄 Enjoy your movie 🍿",
-        "സ്നേഹം മാത്രം! ❤️ RRK Movies എപ്പോഴും നിങ്ങളുടെ കൂടെയുണ്ട്!",
+        'അയ്യോ, thanks ഒന്നും വേണ്ട സുഹൃത്തേ 🥰 "സവാരി ഗിരി ഗിരി" — സിനിമ enjoy ചെയ്യൂ! 🎬',
+        'സന്തോഷം സുഹൃത്തേ! 🥰 "ഇത് കലക്കും" എന്ന് നിങ്ങൾ പറഞ്ഞാൽ മതി, ഞാൻ happy ആണ് 🎬',
+        'സ്വാഗതം സുഹൃത്തേ! 😎 "സവാരി ഗിരി ഗിരി" — ഇനിയും സിനിമ വേണമെങ്കിൽ വിളിച്ചാൽ മതി 🍿',
     ],
     "howareyou": [
-        "ഞാൻ super ആണ് സുഹൃത്തേ! 😎 നിങ്ങളോ? സിനിമ കണ്ടോ ഇന്ന്?",
-        "കിടിലൻ! 🎬 ദിവസം മുഴുവൻ സിനിമകളുടെ ഇടയിലാണ്, പിന്നെങ്ങനെ മോശമാകും? 😄",
-        "I'm fine, thank you! 🍿 നിങ്ങൾക്ക് ഒരു നല്ല സിനിമ suggest ചെയ്യട്ടെ?",
+        'സുഖം തന്നെ സുഹൃത്തേ! 😄 "അങ്ങനെ പവനായി ശവമായി" എന്ന അവസ്ഥയൊന്നുമല്ല, full ഉഷാറാണ്. നിങ്ങൾക്കോ?',
+        'ഞാൻ super ആണ് സുഹൃത്തേ! 😎 "ഞാൻ പുലിയാണ്" എന്നൊന്നും പറയില്ല, പക്ഷേ സിനിമ കണ്ടാൽ mood ഉഷാറാകും. നിങ്ങൾക്കോ? 🍿',
+        'കിടിലൻ സുഹൃത്തേ! 🎬 "ഒരു രക്ഷയുമില്ല" എന്ന അവസ്ഥയല്ല, full happy ആണ്. സിനിമ കണ്ടോ ഇന്ന്? 😄',
     ],
     "botname": [
         "വിളിച്ചോ സുഹൃത്തേ? 😎 ഞാൻ RRK Movies bot, സിനിമയുടെ പേര് പറയൂ!",
@@ -56,36 +53,38 @@ REPLIES = {
         "Yes yes, കേൾക്കുന്നുണ്ട്! 👋 popcorn എടുത്ത് ഇരിക്കൂ 🍿",
     ],
     "bye": [
-        "പോയിട്ട് വരൂ സുഹൃത്തേ! 👋 നാളെ വീണ്ടും കാണാം 🎬",
-        "Bye bye! 😄 സിനിമ ഓർമ്മ വന്നാൽ നേരെ ഇങ്ങോട്ട് വരൂ!",
-        "ശരി മുത്തേ, take care! ❤️ RRK Movies കാത്തിരിക്കും!",
+        'പോയിട്ട് വരൂ സുഹൃത്തേ! 👋 "കാത്തിരിക്കൂ, കാണാം" — നാളെ പുതിയ സിനിമകളുമായി ഞാൻ ഇവിടെത്തന്നെ ഉണ്ടാകും 🍿',
+        'Bye bye സുഹൃത്തേ! 👋 "കാത്തിരിക്കൂ, കാണാം" — സിനിമ ഓർമ്മ വന്നാൽ നേരെ ഇങ്ങോട്ട് വരൂ 🍿',
+        'ശരി സുഹൃത്തേ, take care! 🥰 "പോ മോനേ ദിനേശാ" എന്ന് പറയില്ല, നാളെ വീണ്ടും കാണാം 🎬',
     ],
     "love": [
-        "അയ്യോ സുഹൃത്തേ, ഞാനും സ്നേഹിക്കുന്നു! 🥰 പക്ഷേ ആദ്യം ഒരു സിനിമ കാണാം 🎬",
-        "Love you too! ❤️ ഇനി popcorn പങ്കിടാമോ? 🍿😄",
+        'അയ്യോ സുഹൃത്തേ, ഞാനും സ്നേഹിക്കുന്നു! 🥰 പക്ഷേ ആദ്യം ഒരു സിനിമ കാണാം, എന്നിട്ട് "കണ്ടില്ലേ കളി" എന്ന് പറയാം 🎬',
+        'Love you too സുഹൃത്തേ! 🥰 "കണ്ടില്ലേ കളി" — ഇനി popcorn പങ്കിടാമോ? 🍿',
+        'അയ്യോ സുഹൃത്തേ 🥰 "സവാരി ഗിരി ഗിരി" — സ്നേഹത്തോടെ ഒരു നല്ല സിനിമ കാണാം 🎬',
     ],
     "joke": [
-        "ഒരു തമാശ പറയട്ടെ? 😄 സിനിമ തിയേറ്ററിൽ പോയി, ticket എടുക്കാൻ മറന്നു... പിന്നെ RRK-യിൽ വന്നു! 🎬",
-        "എന്തുകൊണ്ടാണ് bot എപ്പോഴും happy? 😎 കാരണം അവന് popcorn സൗജന്യമാണ്! 🍿",
-        "സുഹൃത്തേ, ഞാൻ ഒരു സിനിമയായിരുന്നെങ്കിൽ പേര് 'RRK: The Happy Bot' എന്നാകുമായിരുന്നു! 🎬😄",
+        'തമാശയോ? 😄 ദാസനും വിജയനും കൂടി സിനിമയ്ക്ക് പോയി, ticket എടുക്കാൻ മറന്നു... പിന്നെ നേരെ RRK Movies-ലേക്ക് വന്നു! 🎬',
+        'തമാശ കേൾക്കണോ സുഹൃത്തേ? 😄 bot എപ്പോഴും happy ആണ്, കാരണം "സവാരി ഗിരി ഗിരി" എന്ന് പറഞ്ഞ് popcorn സൗജന്യമാണ്! 🍿',
+        'സുഹൃത്തേ, ഞാൻ ഒരു സിനിമയായിരുന്നെങ്കിൽ പേര് RRK The Happy Bot ആയിരിക്കും 😄 "ഇത് കലക്കും" അല്ലേ? 🎬',
     ],
     "whoami": [
-        "ഞാൻ RRK Movies bot ആണ് സുഹൃത്തേ! 😎 സിനിമയും തമാശയും എന്റെ ജോലി 🎬",
-        "ഞാനോ? നിന്റെ സ്വന്തം RRK bot മുത്തേ! 🥰",
+        'ഞാനോ? നിങ്ങളുടെ സ്വന്തം RRK Movies ബോട്ട് സുഹൃത്തേ! 😎 "ഞാൻ പുലിയാണ്" എന്നൊന്നും പറയില്ല, പക്ഷേ സിനിമയുടെ കാര്യത്തിൽ ഞാൻ ഉഷാറാണ് 🎬',
+        'ഞാൻ RRK Movies ബോട്ട് ആണ് സുഹൃത്തേ! 😎 "എന്താ കഥ" എന്ന് ചോദിച്ചാൽ, സിനിമയും തമാശയും എന്റെ ജോലി 🎬',
+        'ഞാനോ? നിങ്ങളുടെ സ്വന്തം RRK ബോട്ട് സുഹൃത്തേ! 🥰 "ഞാൻ പുലിയാണ്" എന്ന് പറയില്ലെങ്കിലും സിനിമയുടെ കാര്യത്തിൽ ഉഷാറാണ് 🍿',
     ],
     "owner": [
-        "എന്റെ ബോസ് Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) ആണ് സുഹൃത്തേ! 😎🎬\n👤 @RajeeshRaveendra",
-        "ബോസ് ആരാണെന്നോ? Rajeesh Raveendra Kamballur (രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ) മുത്തേ! 🥰\n👤 @RajeeshRaveendra",
+        'എന്റെ ബോസ് രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ ആണ് സുഹൃത്തേ! 😎 "ഇത് കലക്കും" എന്ന് പറഞ്ഞ് തുടങ്ങിയതാണ് ഈ ബോട്ട്.\n👤 @RajeeshRaveendra',
+        'ബോസ് ആരാണെന്നോ സുഹൃത്തേ? രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ ആണ് 😎 "ഇത് കലക്കും" എന്ന് പറഞ്ഞ് തുടങ്ങിയ ബോട്ടാണിത്.\n👤 @RajeeshRaveendra',
     ],
     "filmq": [
         "Film-ന്റെ പേര് പറയൂ സുഹൃത്തേ 🎬 OTT / release details ഞാൻ പറഞ്ഞു തരാം! 🍿",
         "ഏത് film ആണ് മുത്തേ? 😎 പേര് ഇട്ടാൽ OTT വിവരം കാണിക്കാം!",
     ],
     "generic": [
-        "ഹ്മ്, രസകരം സുഹൃത്തേ! 😄 സിനിമയുടെ പേര് പറഞ്ഞാൽ ഞാൻ നോക്കാം 🎬",
-        "കേട്ടു മുത്തേ! 😎 ഇനി ഒരു സിനിമ ആകാമോ? 🍿",
-        "അതെ അതെ! 👋 വേറെ എന്തെങ്കിലും വേണോ, സിനിമയോ തമാശയോ?",
-        "ഞാൻ ഇവിടെയുണ്ട് സുഹൃത്തേ! 🎬 പറയൂ, എന്താണ് പ്ലാൻ?",
+        'Ok സുഹൃത്തേ! 👍 "ശരിയാക്കാം" എന്ന് പറഞ്ഞാൽ ശരിയാക്കിയിരിക്കും, വേറെ എന്തെങ്കിലും വേണോ? 😊',
+        'അയ്യോ സുഹൃത്തേ, "ഒരു രക്ഷയുമില്ല" എന്ന് പറഞ്ഞ് ഇരിക്കരുത് 🥰 ഒരു നല്ല സിനിമ കണ്ടാൽ mood തന്നെ മാറും, ഞാൻ കൂടെയുണ്ട് 🎬',
+        'ഹ്മ്, സുഹൃത്തേ! 😄 "എന്താ കഥ" — സിനിമയുടെ പേര് പറഞ്ഞാൽ ഞാൻ നോക്കാം 🎬',
+        'കേട്ടു സുഹൃത്തേ! 😎 "ശരിയാക്കാം" — ഇനി ഒരു സിനിമ ആകാമോ? 🍿',
     ],
 }
 
@@ -202,7 +201,7 @@ def _ai_sync(text: str, user_id=None):
     if not key:
         return None
     prompt = (
-        _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account always written exactly as clickable @RajeeshRaveendra in Latin letters, never Malayalam transliteration of the account, only that account, never show any mobile/phone number. "
+        _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account always written exactly as clickable @RajeeshRaveendra in Latin letters, never Malayalam transliteration of the account, only that account, never show any mobile/phone number. " "STYLE: When replying in Malayalam, naturally include one short famous Malayalam film dialogue phrase in quotes fitting the context, funny playful tone, Malayalam script, address the user as സുഹൃത്തേ, no bad words, never address users as ചക്കരേ or കൂട്ടുകാരേ or koottukare. For non-Malayalam languages reply in that language; a dialogue phrase is optional and skip it if it would confuse. "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly, playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions verify cast, director and year carefully before answering; if unsure say you are not sure, never invent cast, director or year. Example: Lelam hero is Suresh Gopi, not Mohanlal. For new OTT release movies, give details in a clear format: Movie, Language, OTT Platform, Release Date, Genre, Cast, Director; verify date and platform carefully, if unsure say unsure, never invent date or platform. if unsure say exactly: അത് എനിക്കറിയില്ല സുഹൃത്തേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
         "Answer in complete sentences only, never stop mid-sentence; keep it short enough to finish. Malayalam replies must use correct Malayalam spelling and native script only, boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ. Do not provide movie download links. " + _OTT_RULE + _FILM_RULE + " Question: " + text
