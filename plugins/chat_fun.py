@@ -77,8 +77,8 @@ REPLIES = {
         'ബോസ് ആരാണെന്നോ സുഹൃത്തേ? രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ ആണ് 😎 "ഇത് കലക്കും" എന്ന് പറഞ്ഞ് തുടങ്ങിയ ബോട്ടാണിത്.\n👤 @RajeeshRaveendra',
     ],
     "filmq": [
-        "Film-ന്റെ പേര് പറയൂ സുഹൃത്തേ 🎬 OTT / release details ഞാൻ പറഞ്ഞു തരാം! 🍿",
-        "ഏത് film ആണ് മുത്തേ? 😎 പേര് ഇട്ടാൽ OTT വിവരം കാണിക്കാം!",
+        'Film-ന്റെ പേര് പറയൂ സുഹൃത്തേ 🎬 "ശരിയാക്കാം" — ഞാൻ നോക്കാം! 🍿',
+        'ഏത് film ആണ് മനസ്സിൽ സുഹൃത്തേ? 😎 "എന്താ കഥ" എന്ന് പറയൂ, പേര് ഇട്ടാൽ ഞാൻ നോക്കാം! 🎬',
     ],
     "generic": [
         'Ok സുഹൃത്തേ! 👍 "ശരിയാക്കാം" എന്ന് പറഞ്ഞാൽ ശരിയാക്കിയിരിക്കും, വേറെ എന്തെങ്കിലും വേണോ? 😊',
@@ -201,10 +201,10 @@ def _ai_sync(text: str, user_id=None):
     if not key:
         return None
     prompt = (
-        _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account always written exactly as clickable @RajeeshRaveendra in Latin letters, never Malayalam transliteration of the account, only that account, never show any mobile/phone number. " "STYLE: When replying in Malayalam, naturally include one short famous Malayalam film dialogue phrase in quotes fitting the context, funny playful tone, Malayalam script, address the user as സുഹൃത്തേ, no bad words, never address users as ചക്കരേ or കൂട്ടുകാരേ or koottukare. For non-Malayalam languages reply in that language; a dialogue phrase is optional and skip it if it would confuse. "
+        _lang_instruction(user_id) + "You are RRK Movies Telegram bot, boss name exactly 'Rajeesh Raveendra Kamballur' in English, Malayalam 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never Rajesh, boss Telegram account always written exactly as clickable @RajeeshRaveendra in Latin letters, never Malayalam transliteration of the account, only that account, never show any mobile/phone number. " "STYLE: Reply short, clean and funny. Dialogue whitelist ONLY: when replying in Malayalam you may include at most one of these exact phrases, exactly as written, only if it fits naturally: പോ മോനേ ദിനേശാ / അങ്ങനെ പവനായി ശവമായി / സവാരി ഗിരി ഗിരി / അമ്പട കേമാ / എന്താ കഥ / കാത്തിരിക്കൂ, കാണാം / കണ്ടില്ലേ കളി / ഇത് കലക്കും / ഒരു രക്ഷയുമില്ല / ഞാൻ പുലിയാണ് / ശരിയാക്കാം / അടിപൊളി. If none fits, use NO dialogue at all. NEVER invent, paraphrase or use any other film dialogue. NEVER use crude or abusive dialogues or words, including തന്ത. Address the user as സുഹൃത്തേ, never ചക്കരേ or കൂട്ടുകാരേ or koottukare, no bad words, Malayalam script. For non-Malayalam languages reply in that language and skip dialogue if it would confuse. NEVER mention OTT or streaming-platform release info in chat replies, and never send users to the boss for OTT or new-movie info. If the boss must be mentioned, write exactly: എന്റെ ബോസ് രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ (@RajeeshRaveendra). "
         "Boss Malayalam name spelling exactly 'രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ', never 'രാജേഷ്', never 'കല്ലമ്പൂർ'. Answer briefly, playful friendly tone, no bad words. Always end asking a friendly follow-up inviting more chat. "
         "For film/OTT/release questions verify cast, director and year carefully before answering; if unsure say you are not sure, never invent cast, director or year. Example: Lelam hero is Suresh Gopi, not Mohanlal. For new OTT release movies, give details in a clear format: Movie, Language, OTT Platform, Release Date, Genre, Cast, Director; verify date and platform carefully, if unsure say unsure, never invent date or platform. if unsure say exactly: അത് എനിക്കറിയില്ല സുഹൃത്തേ, എന്റെ ബോസ് Rajeesh-നോട് ചോദിക്കൂ. "
-        "Answer in complete sentences only, never stop mid-sentence; keep it short enough to finish. Malayalam replies must use correct Malayalam spelling and native script only, boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ. Do not provide movie download links. " + _OTT_RULE + _FILM_RULE + " Question: " + text
+        "Answer in complete sentences only, never stop mid-sentence; keep it short enough to finish. Malayalam replies must use correct Malayalam spelling and native script only, boss name exactly രജീഷ് രവീന്ദ്ര കമ്പല്ലൂർ. Do not provide movie download links. " + " Question: " + text
     )
     try:
         r = requests.post(
