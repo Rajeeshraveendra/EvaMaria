@@ -980,4 +980,166 @@ def _prepare_tts(text, user_id=None):
     return _orig_prepare_tts(text, user_id)
 _orig_fix_name = _fix_name
 def _fix_name(text):
-    return _orig_fix_name(text).replace("ചക്കരേ", "സുഹൃത്തേ").replace("ചക്കര", "സുഹൃത്ത്").replace("chakkare", "friend").replace("Chakkare", "Friend")
+    return _orig_fix_name(text).replace("ചക്കരേ", "സുഹൃത്തേ").replace("ചക്കര", "സുഹൃത്ത്").replace("Chakkare", "Friend")
+
+
+# ---- RRK film quiz competition (/quiz, /score) ----
+# One active question per chat; first correct tap wins 1 point.
+_QUIZ = [
+    ('"പോ മോനേ ദിനേശാ" എന്ന dialogue ഏത് സിനിമയിലേതാണ്?', ['നരസിംഹം', 'ആറാം തമ്പുരാൻ', 'ദേവാസുരം', 'സ്ഫടികം']),
+    ('"അങ്ങനെ പവനായി ശവമായി" എന്ന dialogue ഏത് സിനിമയിലേതാണ്?', ['നാടോടിക്കാറ്റ്', 'പട്ടണപ്രവേശം', 'അക്കരെ അക്കരെ അക്കരെ', 'വരവേൽപ്പ്']),
+    ('മണിച്ചിത്രത്താഴ് സംവിധാനം ചെയ്തത് ആരാണ്?', ['ഫാസിൽ', 'പ്രിയദർശൻ', 'സിബി മലയിൽ', 'ലോഹിതദാസ്']),
+    ('പ്രേമം എന്ന സിനിമയിൽ ജോർജ് ആയി അഭിനയിച്ചത് ആരാണ്?', ['നിവിൻ പോളി', 'ദുൽഖർ സൽമാൻ', 'ടൊവിനോ തോമസ്', 'ഫഹദ് ഫാസിൽ']),
+    ('"സവാരി ഗിരി ഗിരി" എന്ന dialogue ഏത് സിനിമയിലേതാണ്?', ['യോദ്ധ', 'മിഥുനം', 'കിലുക്കം', 'ചിത്രം']),
+    ('സ്ഫടികം സംവിധാനം ചെയ്തത് ആരാണ്?', ['ഭദ്രൻ', 'ഫാസിൽ', 'പ്രിയദർശൻ', 'സിബി മലയിൽ']),
+    ('കിരീടം സംവിധാനം ചെയ്തത് ആരാണ്?', ['സിബി മലയിൽ', 'ഭരതൻ', 'പത്മരാജൻ', 'ഹരിഹരൻ']),
+    ('ദേവാസുരം സംവിധാനം ചെയ്തത് ആരാണ്?', ['ഐ.വി. ശശി', 'ഷാജി കൈലാസ്', 'ജോഷി', 'ഭദ്രൻ']),
+    ('ആറാം തമ്പുരാൻ സംവിധാനം ചെയ്തത് ആരാണ്?', ['ഷാജി കൈലാസ്', 'ഐ.വി. ശശി', 'ജോഷി', 'ഫാസിൽ']),
+    ('ചിത്രം സംവിധാനം ചെയ്തത് ആരാണ്?', ['പ്രിയദർശൻ', 'സത്യൻ അന്തിക്കാട്', 'കമൽ', 'ഫാസിൽ']),
+    ('മലയാളത്തിലെ ആദ്യ ശബ്ദചിത്രം ഏതാണ്?', ['ബാലൻ', 'വിഗതകുമാരൻ', 'മാർത്താണ്ഡവർമ്മ', 'നീലക്കുയിൽ']),
+    ('ചെമ്മീൻ പുറത്തിറങ്ങിയ വർഷം ഏതാണ്?', ['1965', '1955', '1975', '1985']),
+    ('മണിച്ചിത്രത്താഴ് പുറത്തിറങ്ങിയ വർഷം ഏതാണ്?', ['1993', '1989', '1997', '2001']),
+    ('പ്രേമം പുറത്തിറങ്ങിയ വർഷം ഏതാണ്?', ['2015', '2013', '2017', '2019']),
+    ('ദൃശ്യം സംവിധാനം ചെയ്തത് ആരാണ്?', ['ജീത്തു ജോസഫ്', 'ദിലീഷ് പോത്തൻ', 'അൻവർ റഷീദ്', 'ആഷിക് അബു']),
+    ('ദൃശ്യം എന്ന സിനിമയിൽ ജോർജ്കുട്ടി ആയി അഭിനയിച്ചത് ആരാണ്?', ['മോഹൻലാൽ', 'മമ്മൂട്ടി', 'സുരേഷ് ഗോപി', 'ജയറാം']),
+    ('ബാംഗ്ലൂർ ഡേയ്സ് സംവിധാനം ചെയ്തത് ആരാണ്?', ['അഞ്ജലി മേനോൻ', 'അൻവർ റഷീദ്', 'സമീർ താഹിർ', 'അൽഫോൺസ് പുത്രൻ']),
+    ('ഉസ്താദ് ഹോട്ടൽ സംവിധാനം ചെയ്തത് ആരാണ്?', ['അൻവർ റഷീദ്', 'അഞ്ജലി മേനോൻ', 'ലാൽ ജോസ്', 'കമൽ']),
+    ('തട്ടത്തിൻ മറയത്ത് സംവിധാനം ചെയ്തത് ആരാണ്?', ['വിനീത് ശ്രീനിവാസൻ', 'ധ്യാൻ ശ്രീനിവാസൻ', 'ബേസിൽ ജോസഫ്', 'ഗിരീഷ് എ.ഡി.']),
+    ('ഒരു വടക്കൻ വീരഗാഥ സംവിധാനം ചെയ്തത് ആരാണ്?', ['ഹരിഹരൻ', 'ഭരതൻ', 'പത്മരാജൻ', 'ഐ.വി. ശശി']),
+    ('ഒരു വടക്കൻ വീരഗാഥയിൽ ചന്തു ആയി അഭിനയിച്ചത് ആരാണ്?', ['മമ്മൂട്ടി', 'മോഹൻലാൽ', 'സുരേഷ് ഗോപി', 'ജയറാം']),
+    ('താഴ്വാരം സംവിധാനം ചെയ്തത് ആരാണ്?', ['ഭരതൻ', 'പത്മരാജൻ', 'ഹരിഹരൻ', 'കെ.ജി. ജോർജ്']),
+    ('തൂവാനത്തുമ്പികൾ സംവിധാനം ചെയ്തത് ആരാണ്?', ['പത്മരാജൻ', 'ഭരതൻ', 'കെ.ജി. ജോർജ്', 'അരവിന്ദൻ']),
+    ('മിഥുനം സംവിധാനം ചെയ്തത് ആരാണ്?', ['പ്രിയദർശൻ', 'സത്യൻ അന്തിക്കാട്', 'കമൽ', 'സിബി മലയിൽ']),
+    ('ഹിസ് ഹൈനസ് അബ്ദുള്ള സംവിധാനം ചെയ്തത് ആരാണ്?', ['സിബി മലയിൽ', 'ഫാസിൽ', 'കമൽ', 'ലോഹിതദാസ്']),
+    ('ഗോഡ്ഫാദർ സംവിധാനം ചെയ്തത് ആരാണ്?', ['സിദ്ദീഖ്-ലാൽ', 'റാഫി-മെക്കാർട്ടിൻ', 'പ്രിയദർശൻ', 'തുളസീദാസ്']),
+    ('ഇൻ ഹരിഹർ നഗറിൽ മഹാദേവൻ ആയി അഭിനയിച്ചത് ആരാണ്?', ['മുകേഷ്', 'സിദ്ദിഖ്', 'ജഗദീഷ്', 'അശോകൻ']),
+    ('പഞ്ചാബി ഹൗസ് സംവിധാനം ചെയ്തത് ആരാണ്?', ['റാഫി-മെക്കാർട്ടിൻ', 'സിദ്ദീഖ്-ലാൽ', 'തുളസീദാസ്', 'ഷാഫി']),
+    ('മീശമാധവൻ സംവിധാനം ചെയ്തത് ആരാണ്?', ['ലാൽ ജോസ്', 'കമൽ', 'സത്യൻ അന്തിക്കാട്', 'റോഷൻ ആൻഡ്രൂസ്']),
+    ('ഉദയനാണ് താരം സംവിധാനം ചെയ്തത് ആരാണ്?', ['റോഷൻ ആൻഡ്രൂസ്', 'ലാൽ ജോസ്', 'അൻവർ റഷീദ്', 'ബ്ലെസ്സി']),
+    ('ട്രാഫിക് സംവിധാനം ചെയ്തത് ആരാണ്?', ['രാജേഷ് പിള്ള', 'ആഷിക് അബു', 'സമീർ താഹിർ', 'അൻവർ റഷീദ്']),
+    ('ആമേൻ സംവിധാനം ചെയ്തത് ആരാണ്?', ['ലിജോ ജോസ് പെല്ലിശ്ശേരി', 'ദിലീഷ് പോത്തൻ', 'മധു സി. നാരായണൻ', 'ഗിരീഷ് എ.ഡി.']),
+    ('മഹേഷിന്റെ പ്രതികാരം സംവിധാനം ചെയ്തത് ആരാണ്?', ['ദിലീഷ് പോത്തൻ', 'ലിജോ ജോസ് പെല്ലിശ്ശേരി', 'സക്കറിയ', 'ബേസിൽ ജോസഫ്']),
+    ('കുമ്പളങ്ങി നൈറ്റ്സ് സംവിധാനം ചെയ്തത് ആരാണ്?', ['മധു സി. നാരായണൻ', 'ദിലീഷ് പോത്തൻ', 'ആഷിക് അബു', 'ഗിരീഷ് എ.ഡി.']),
+    ('വൈറസ് സംവിധാനം ചെയ്തത് ആരാണ്?', ['ആഷിക് അബു', 'അൻവർ റഷീദ്', 'രാജീവ് രവി', 'ദിലീഷ് പോത്തൻ']),
+    ('ജോസഫ് സംവിധാനം ചെയ്തത് ആരാണ്?', ['എം. പദ്മകുമാർ', 'ജീത്തു ജോസഫ്', 'മിഥുൻ മാനുവൽ തോമസ്', 'ദിനേശ് പള്ളത്ത്']),
+]
+_quiz_active = {}
+_quiz_last = {}
+_quiz_mem = {}
+def _quiz_col():
+    try:
+        return _lang_col.database['quiz_scores'] if _lang_col is not None else None
+    except Exception:
+        return None
+
+
+def _quiz_name(user):
+    name = (getattr(user, 'first_name', None) or 'സുഹൃത്തേ').strip()
+    return name.replace('<', '').replace('>', '').replace('&', '') or 'സുഹൃത്തേ'
+
+
+def _quiz_add_point(uid, name):
+    cur = _quiz_mem.get(uid, [name, 0])
+    cur[0] = name or cur[0]
+    cur[1] += 1
+    _quiz_mem[uid] = cur
+    col = _quiz_col()
+    if col is not None:
+        try:
+            col.update_one({'_id': uid}, {'$inc': {'points': 1}, '$set': {'name': cur[0]}}, upsert=True)
+            print('[quiz] score storage: mongodb')
+            return
+        except Exception:
+            pass
+    print('[quiz] score storage: memory fallback')
+
+
+def _quiz_top():
+    col = _quiz_col()
+    if col is not None:
+        try:
+            rows = [(d.get('name') or 'സുഹൃത്തേ', int(d.get('points') or 0)) for d in col.find().sort('points', -1).limit(10)]
+            if rows:
+                return rows
+        except Exception:
+            pass
+    return sorted([(v[0], v[1]) for v in _quiz_mem.values()], key=lambda x: -x[1])[:10]
+
+
+async def _quiz_expire(client, chat_id, msg_id):
+    await asyncio.sleep(120)
+    st = _quiz_active.get(chat_id)
+    if not st or st.get('msg_id') != msg_id:
+        return
+    _quiz_active.pop(chat_id, None)
+    try:
+        await client.edit_message_text(chat_id, msg_id, '⏰ സമയം കഴിഞ്ഞു സുഹൃത്തേ! 😅 "കാത്തിരിക്കൂ, കാണാം" — അടുത്ത ചോദ്യത്തിൽ നോക്കാം.\n✅ ശരിയുത്തരം: ' + st['answer'] + '\n🎬 പുതിയ ചോദ്യത്തിന് /quiz അയക്കൂ!')
+    except Exception:
+        pass
+@Client.on_message(filters.command('quiz') & (filters.group | filters.private) & filters.incoming, group=-2)
+async def quiz_cmd(client, message):
+    chat_id = message.chat.id
+    st = _quiz_active.get(chat_id)
+    if st and time.time() < st['expires']:
+        await message.reply_text('സുഹൃത്തേ, ഒരു ചോദ്യം ഇപ്പോഴും നടക്കുന്നുണ്ട് 😄 "കാത്തിരിക്കൂ, കാണാം" — ആദ്യം അതിന് ഉത്തരം പറയൂ! 🎬', quote=True)
+        raise StopPropagation
+    idx = random.randrange(len(_QUIZ))
+    if len(_QUIZ) > 1 and idx == _quiz_last.get(chat_id):
+        idx = (idx + 1) % len(_QUIZ)
+    _quiz_last[chat_id] = idx
+    question, opts = _QUIZ[idx]
+    options = list(opts)
+    random.shuffle(options)
+    buttons = [[InlineKeyboardButton(options[i], callback_data='quiz:' + str(i)), InlineKeyboardButton(options[i + 1], callback_data='quiz:' + str(i + 1))] for i in (0, 2)]
+    sent = await message.reply_text('🎬 RRK Film Quiz സുഹൃത്തേ! 😎\n\n❓ ' + question + '\n\n👇 ശരിയുത്തരം തിരഞ്ഞെടുക്കൂ — ആദ്യം ശരി പറയുന്നയാൾക്ക് 1 point! 🏆 (2 മിനിറ്റ് സമയം)', quote=True, reply_markup=InlineKeyboardMarkup(buttons))
+    _quiz_active[chat_id] = {'question': question, 'options': options, 'answer': opts[0], 'tried': set(), 'expires': time.time() + 120, 'msg_id': sent.id}
+    asyncio.create_task(_quiz_expire(client, chat_id, sent.id))
+    raise StopPropagation
+
+
+@Client.on_callback_query(filters.regex('^quiz:'), group=-2)
+async def quiz_cb(client, query):
+    chat_id = query.message.chat.id if query.message else None
+    st = _quiz_active.get(chat_id)
+    if not st or not query.message or st.get('msg_id') != query.message.id or time.time() >= st['expires']:
+        await query.answer('സുഹൃത്തേ, ഈ ചോദ്യം കഴിഞ്ഞു 😅 പുതിയതിന് /quiz അയക്കൂ!', show_alert=True)
+        raise StopPropagation
+    uid = query.from_user.id if query.from_user else 0
+    if uid in st['tried']:
+        await query.answer('സുഹൃത്തേ, ഈ ചോദ്യത്തിൽ നിങ്ങൾ ഇതിനകം ഉത്തരം പറഞ്ഞു 😅 അടുത്തതിൽ നോക്കാം!', show_alert=True)
+        raise StopPropagation
+    try:
+        choice = st['options'][int(query.data.split(':')[1])]
+    except Exception:
+        await query.answer('അയ്യോ, അതല്ല സുഹൃത്തേ 😅 അടുത്ത ചോദ്യത്തിൽ നോക്കാം, കാത്തിരിക്കൂ കാണാം!', show_alert=True)
+        raise StopPropagation
+    if choice != st['answer']:
+        st['tried'].add(uid)
+        await query.answer('അയ്യോ, അതല്ല സുഹൃത്തേ 😅 അടുത്ത ചോദ്യത്തിൽ നോക്കാം, കാത്തിരിക്കൂ കാണാം!', show_alert=True)
+        raise StopPropagation
+    _quiz_active.pop(chat_id, None)
+    name = _quiz_name(query.from_user)
+    _quiz_add_point(uid, name)
+    await query.answer('അമ്പട കേമാ! 😎 ശരിയുത്തരം, ഒരു point കൂടി കിട്ടി സുഹൃത്തേ! 🏆')
+    try:
+        await query.message.edit_text('🎬 RRK Film Quiz\n\n❓ ' + st['question'] + '\n\n🏆 അമ്പട കേമാ! ' + name + ' ശരിയുത്തരം പറഞ്ഞു സുഹൃത്തേ! 😎\n✅ ശരിയുത്തരം: ' + st['answer'] + '\n⭐ ഒരു point കൂടി കിട്ടി! /score നോക്കൂ, അടുത്ത ചോദ്യത്തിന് /quiz 🎬')
+    except Exception:
+        pass
+    raise StopPropagation
+
+
+@Client.on_message(filters.command('score') & (filters.group | filters.private) & filters.incoming, group=-2)
+async def quiz_score_cmd(client, message):
+    rows = await asyncio.to_thread(_quiz_top)
+    if not rows:
+        await message.reply_text('🏆 സുഹൃത്തേ, ഇതുവരെ ആരും point നേടിയിട്ടില്ല 😄 "എന്താ കഥ" — /quiz തുടങ്ങി ആദ്യത്തെ point നിങ്ങൾ എടുക്കൂ! 🎬', quote=True)
+        raise StopPropagation
+    medals = ['🥇', '🥈', '🥉']
+    lines = ['🏆 RRK Quiz Scoreboard സുഹൃത്തേ! 😎 "അമ്പട കേമാ" എന്ന് പറയേണ്ടവർ ഇവരാണ്:']
+    for i, (name, points) in enumerate(rows, 1):
+        lines.append((medals[i - 1] if i <= 3 else '⭐') + ' ' + str(i) + '. ' + name + ' — ' + str(points) + ' point')
+    lines.append('🎬 അടുത്ത ചോദ്യത്തിന് /quiz അയക്കൂ സുഹൃത്തേ!')
+    await message.reply_text('\n'.join(lines), quote=True)
+    raise StopPropagation
+
+
