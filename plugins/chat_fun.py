@@ -229,7 +229,7 @@ async def _ai_answer(text: str, user_id=None):
 
 
 
-# Voice message -> voice reply (free: Gemini listens, Google TTS speaks)
+# Text chat only: voice chat removed (owner request 2026-12-19)
 def _voice_ai_sync(audio_bytes, user_id=None):
     import base64
     key = os.environ.get("GEMINI_API_KEY", "")
@@ -332,33 +332,15 @@ def _tts_google(clean, user_id=None):
     return None
 
 
+# Voice chat removed (owner request 2026-12-19): text chat only.
+# Silent guard so voice messages get no reply and do not fall through to search.
 @Client.on_message((filters.group | filters.private) & filters.voice & filters.incoming, group=-1)
-async def voice_chat(client: Client, message: Message):
-    if not message.from_user or not _cooldown_ok(message.chat.id, message.from_user.id):
-        return
-    try:
-        path = await message.download()
-        with open(path, "rb") as fh:
-            audio = fh.read()
-        reply = await asyncio.to_thread(_voice_ai_sync, audio, message.from_user.id)
-        if not reply:
-            reply = "കേട്ടു സുഹൃത്തേ! 😄 ഒന്നുകൂടി പറയാമോ, സിനിമയുടെ പേരാണെങ്കിൽ type ചെയ്താൽ ഞാൻ നോക്കാം 🎬"
-        reply = _fix_name(reply)
-        mp3 = await _tts(_with_followup(reply, message.from_user.id), message.from_user.id)
-        if mp3:
-            voice_path = str(path) + ".mp3"
-            with open(voice_path, "wb") as fh:
-                fh.write(mp3)
-            await message.reply_voice(voice_path, quote=True)
-        else:
-            await message.reply_text(reply, quote=True)
-    except Exception:
-        pass
+async def voice_chat_disabled(client: Client, message: Message):
     raise StopPropagation
 
 
 
-# Per-user language setting: /language buttons; applies to AI chat AND voice replies.
+# Per-user language setting: /language buttons; applies to AI text chat.
 # Stored per user id in memory, mirrored to a JSON file when writable (free, no DB).
 import json
 
@@ -374,15 +356,15 @@ LANGUAGES = {
     "bn": ("Bengali", "বাংলা", "bn-IN-TanishaaNeural", "bn"),
 }
 _LANG_CONFIRM = {
-    "ml": "✅ ഭാഷ മലയാളം ആക്കി സുഹൃത്തേ! ഇനി chat-ഉം voice-ഉം മലയാളത്തിൽ തന്നെ 😎",
-    "en": "✅ Language set to English! Chat and voice replies will now be in English 😎",
-    "hi": "✅ भाषा हिन्दी कर दी! अब chat और voice जवाब हिन्दी में मिलेंगे 😎",
-    "ta": "✅ மொழி தமிழ் ஆக்கப்பட்டது! இனி chat மற்றும் voice பதில்கள் தமிழில் 😎",
-    "te": "✅ భాష తెలుగుగా మార్చాను! ఇక chat మరియు voice జవాబులు తెలుగులో 😎",
-    "kn": "✅ ಭಾಷೆ ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿದೆ! ಇನ್ನು chat ಮತ್ತು voice ಉತ್ತರಗಳು ಕನ್ನಡದಲ್ಲಿ 😎",
-    "ar": "✅ تم تعيين اللغة إلى العربية! ستكون ردود الدردشة والصوت بالعربية الآن 😎",
-    "ur": "✅ زبان اردو مقرر کر دی! اب chat اور voice جواب اردو میں ملیں گے 😎",
-    "bn": "✅ ভাষা বাংলা করা হলো! এখন chat ও voice উত্তর বাংলায় পাবেন 😎",
+    "ml": "✅ ഭാഷ മലയാളം ആക്കി സുഹൃത്തേ! ഇനി chat മലയാളത്തിൽ തന്നെ 😎",
+    "en": "✅ Language set to English! Chat replies will now be in English 😎",
+    "hi": "✅ भाषा हिन्दी कर दी! अब chat जवाब हिन्दी में मिलेंगे 😎",
+    "ta": "✅ மொழி தமிழ் ஆக்கப்பட்டது! இனி chat பதில்கள் தமிழில் 😎",
+    "te": "✅ భాష తెలుగుగా మార్చాను! ఇక chat జవాబులు తెలుగులో 😎",
+    "kn": "✅ ಭಾಷೆ ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿದೆ! ಇನ್ನು chat ಉತ್ತರಗಳು ಕನ್ನಡದಲ್ಲಿ 😎",
+    "ar": "✅ تم تعيين اللغة إلى العربية! ستكون ردود الدردشة بالعربية الآن 😎",
+    "ur": "✅ زبان اردو مقرر کر دی! اب chat جواب اردو میں ملیں گے 😎",
+    "bn": "✅ ভাষা বাংলা করা হলো! এখন chat উত্তর বাংলায় পাবেন 😎",
 }
 _LANG_FILE = os.environ.get("USER_LANGUAGES_FILE", "user_languages.json")
 
@@ -428,7 +410,7 @@ async def language_command(client: Client, message: Message):
     for i in range(0, len(items), 3):
         rows.append([InlineKeyboardButton(("✅ " if code == current else "") + name, callback_data=f"setlang:{code}") for code, (name, *_rest) in items[i:i + 3]])
     current_name = LANGUAGES[current][0] if current in LANGUAGES else "Auto-detect"
-    await message.reply_text(f"🌐 Choose your language\nCurrent: {current_name}\nChat and voice replies will use the language you pick.", reply_markup=InlineKeyboardMarkup(rows))
+    await message.reply_text(f"🌐 Choose your language\nCurrent: {current_name}\nChat replies will use the language you pick.", reply_markup=InlineKeyboardMarkup(rows))
     raise StopPropagation
 
 
@@ -484,15 +466,15 @@ _FOLLOWUP = {
     "bn": "আর কিছু লাগবে বন্ধু? 😊",
 }
 _CHAT_HELLO = {
-    "ml": "ഹലോ സുഹൃത്തേ! 😊 ഞാൻ ഇവിടെ തന്നെയുണ്ട്. എന്ത് വേണമെങ്കിലും ചോദിക്കൂ, voice അയച്ചാലും മറുപടി തരാം.",
-    "en": "Hello friend! 😊 I am right here. Ask me anything, or send a voice message.",
-    "hi": "हैलो दोस्त! 😊 मैं यहीं हूँ। कुछ भी पूछो, या voice message भेजो।",
-    "ta": "வணக்கம் நண்பா! 😊 நான் இங்கேதான் இருக்கிறேன். எதையும் கேளுங்கள், அல்லது voice அனுப்புங்கள்.",
-    "te": "హలో స్నేహితుడా! 😊 నేను ఇక్కడే ఉన్నాను. ఏదైనా అడగండి, లేదా voice పంపండి.",
-    "kn": "ಹಲೋ ಗೆಳೆಯ! 😊 ನಾನು ಇಲ್ಲೇ ಇದ್ದೇನೆ. ಏನನ್ನಾದರೂ ಕೇಳಿ, ಅಥವಾ voice ಕಳುಹಿಸಿ.",
-    "ar": "مرحباً يا صديقي! 😊 أنا هنا. اسألني أي شيء، أو أرسل رسالة صوتية.",
-    "ur": "ہیلو دوست! 😊 میں یہیں ہوں۔ کچھ بھی پوچھو، یا voice بھیجو۔",
-    "bn": "হ্যালো বন্ধু! 😊 আমি এখানেই আছি। যেকোনো কিছু জিজ্ঞেস করো, অথবা voice পাঠাও।",
+    "ml": "ഹലോ സുഹൃത്തേ! 😊 ഞാൻ ഇവിടെ തന്നെയുണ്ട്. എന്ത് വേണമെങ്കിലും type ചെയ്ത് ചോദിക്കൂ.",
+    "en": "Hello friend! 😊 I am right here. Ask me anything by typing a message.",
+    "hi": "हैलो दोस्त! 😊 मैं यहीं हूँ। कुछ भी type करके पूछो।",
+    "ta": "வணக்கம் நண்பா! 😊 நான் இங்கேதான் இருக்கிறேன். எதையும் type செய்து கேளுங்கள்.",
+    "te": "హలో స్నేహితుడా! 😊 నేను ఇక్కడే ఉన్నాను. ఏదైనా type చేసి అడగండి.",
+    "kn": "ಹಲೋ ಗೆಳೆಯ! 😊 ನಾನು ಇಲ್ಲೇ ಇದ್ದೇನೆ. ಏನನ್ನಾದರೂ type ಮಾಡಿ ಕೇಳಿ.",
+    "ar": "مرحباً يا صديقي! 😊 أنا هنا. اسألني أي شيء بكتابة رسالة.",
+    "ur": "ہیلو دوست! 😊 میں یہیں ہوں۔ کچھ بھی type کرکے پوچھو۔",
+    "bn": "হ্যালো বন্ধু! 😊 আমি এখানেই আছি। যেকোনো কিছু type করে জিজ্ঞেস করো।",
 }
 
 
@@ -524,7 +506,7 @@ async def start_language_chat_cb(client, query):
     if query.data == "show_language":
         current = _user_language.get(query.from_user.id)
         current_name = LANGUAGES[current][0] if current in LANGUAGES else "Auto-detect"
-        text = f"🌐 Choose your language\nCurrent: {current_name}\nChat and voice replies will use the language you pick."
+        text = f"🌐 Choose your language\nCurrent: {current_name}\nChat replies will use the language you pick."
         markup = _language_markup(query.from_user.id)
     else:
         code = _user_language.get(query.from_user.id) or "ml"
