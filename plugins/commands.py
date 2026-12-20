@@ -61,7 +61,7 @@ async def send_completion_message(client, user_id, audio=False):
          "🍿 <b>ഫയലുകൾ അയച്ചിട്ടുണ്ട് സുഹൃത്തേ!</b> 🎬 Happy Watching!\n") +
         "❤️ RRK Movies AutoBot തിരഞ്ഞെടുത്തതിന് നന്ദി!\n"
         "💬 അഭിപ്രായം Admin-നെ അറിയിക്കൂ, പുതിയ സിനിമകൾക്ക് channel-ൽ join ചെയ്യൂ 📢\n"
-        "😊 എന്നോട് chat ചെയ്യാം കേട്ടോ സുഹൃത്തേ, എന്ത് ചോദിച്ചാലും reply തരാം!"
+        "🎬 Film Quiz കളിക്കാൻ താഴെയുള്ള button അമർത്തൂ സുഹൃത്തേ!"
     )
 
     buttons = [
@@ -70,7 +70,7 @@ async def send_completion_message(client, user_id, audio=False):
             InlineKeyboardButton("💬 Admin RRK", url="https://t.me/RajeeshRaveendra")
         ],
         [
-            InlineKeyboardButton("🔍 Search More Movies", url="https://t.me/+Z_FD__rQ7bc3NDQ8")
+            InlineKeyboardButton("🔍 Search More Movies", url="https://t.me/+Z_FD__rQ7bc3NDQ8"), InlineKeyboardButton("🎬 Film Quiz", callback_data="quiz_start")
         ],
         share_row()
     ]
