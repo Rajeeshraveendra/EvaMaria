@@ -1075,7 +1075,8 @@ async def _quiz_expire(client, chat_id, msg_id):
         return
     _quiz_active.pop(chat_id, None)
     try:
-        await client.edit_message_text(chat_id, msg_id, '⏰ സമയം കഴിഞ്ഞു സുഹൃത്തേ! 😅 "കാത്തിരിക്കൂ, കാണാം" — അടുത്ത ചോദ്യത്തിൽ നോക്കാം.\n✅ ശരിയുത്തരം: ' + st['answer'] + '\n🎬 പുതിയ ചോദ്യത്തിന് /quiz അയക്കൂ!')
+        await _quiz_timeout_next(client, chat_id, msg_id)
+        await client.edit_message_text(chat_id, msg_id, '⏰ സമയം കഴിഞ്ഞു സുഹൃത്തേ! 😅 "കാത്തിരിക്കൂ, കാണാം" — അടുത്ത ചോദ്യത്തിൽ നോക്കാം.\n✅ ശരിയുത്തരം: ' + st['answer'] + '\n🎬 അടുത്ത ചോദ്യം ഇതാ!')
     except Exception:
         pass
 @Client.on_message(filters.command('quiz') & (filters.group | filters.private) & filters.incoming, group=-2)
@@ -1083,10 +1084,7 @@ async def quiz_cmd(client, message):
     if message.chat.id < 0:  # quiz private chat only: silently ignore groups
         raise StopPropagation
     chat_id = message.chat.id
-    st = _quiz_active.get(chat_id)
-    if st and time.time() < st['expires']:
-        await message.reply_text('സുഹൃത്തേ, ഒരു ചോദ്യം ഇപ്പോഴും നടക്കുന്നുണ്ട് 😄 "കാത്തിരിക്കൂ, കാണാം" — ആദ്യം അതിന് ഉത്തരം പറയൂ! 🎬', quote=True)
-        raise StopPropagation
+    # /quiz while active: skip straight to the next question (no waiting).
     idx = random.randrange(len(_QUIZ))
     if len(_QUIZ) > 1 and idx == _quiz_last.get(chat_id):
         idx = (idx + 1) % len(_QUIZ)
@@ -1121,12 +1119,14 @@ async def quiz_cb(client, query):
         await query.answer('അയ്യോ, അതല്ല സുഹൃത്തേ 😅 അടുത്ത ചോദ്യത്തിൽ നോക്കാം, കാത്തിരിക്കൂ കാണാം!', show_alert=True)
         raise StopPropagation
     if choice != st['answer']:
-        st['tried'].add(uid)
+        _quiz_active.pop(chat_id, None)
         await query.answer('അയ്യോ, അതല്ല സുഹൃത്തേ 😅 അടുത്ത ചോദ്യത്തിൽ നോക്കാം, കാത്തിരിക്കൂ കാണാം!', show_alert=True)
+        await _quiz_wrong_next(client, query, st)
         raise StopPropagation
     _quiz_active.pop(chat_id, None)
     name = _quiz_name(query.from_user)
     _quiz_add_point(uid, name)
+    await _quiz_next(client, query.message)
     await query.answer('അമ്പട കേമാ! 😎 ശരിയുത്തരം, ഒരു point കൂടി കിട്ടി സുഹൃത്തേ! 🏆')
     try:
         await query.message.edit_text('🎬 RRK Film Quiz\n\n❓ ' + st['question'] + '\n\n🏆 അമ്പട കേമാ! ' + name + ' ശരിയുത്തരം പറഞ്ഞു സുഹൃത്തേ! 😎\n✅ ശരിയുത്തരം: ' + st['answer'] + '\n⭐ ഒരു point കൂടി കിട്ടി! /score നോക്കൂ, അടുത്ത ചോദ്യത്തിന് /quiz 🎬')
@@ -1164,3 +1164,29 @@ async def quiz_start_cb(client, query):
     except StopPropagation:
         pass
     raise StopPropagation
+
+
+async def _quiz_next(client, message):
+    # Send the next quiz question immediately (no waiting).
+    try:
+        await quiz_cmd(client, message)
+    except StopPropagation:
+        pass
+
+
+async def _quiz_wrong_next(client, query, st):
+    # Wrong answer: reveal the correct answer, then next question at once.
+    try:
+        await query.message.edit_text('🎬 RRK Film Quiz\n\n❓ ' + st['question'] + '\n\n😅 അതല്ല സുഹൃത്തേ! ശരിയുത്തരം: ' + st['answer'] + '\n🎬 അടുത്ത ചോദ്യം ഇതാ!')
+    except Exception:
+        pass
+    await _quiz_next(client, query.message)
+
+
+async def _quiz_timeout_next(client, chat_id, msg_id):
+    # Timeout: send the next question immediately.
+    try:
+        msg = await client.get_messages(chat_id, msg_id)
+        await _quiz_next(client, msg)
+    except Exception:
+        pass
