@@ -1152,3 +1152,15 @@ async def quiz_score_cmd(client, message):
     raise StopPropagation
 
 
+
+@Client.on_callback_query(filters.regex(r"^quiz_start$"), group=-2)
+async def quiz_start_cb(client, query):
+    # Film Quiz button in the private /start menu; quiz is private only.
+    await query.answer()
+    if not query.message or query.message.chat.id < 0:
+        raise StopPropagation
+    try:
+        await quiz_cmd(client, query.message)
+    except StopPropagation:
+        pass
+    raise StopPropagation
