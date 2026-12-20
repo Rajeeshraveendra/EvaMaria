@@ -142,6 +142,7 @@ def _cooldown_ok(chat_id: int, user_id: int) -> bool:
     group=-1,
 )
 async def funny_chat(client: Client, message: Message):
+    return  # chat bot removed
     text = (message.text or "").strip()
     if not text or text.startswith(("/", "!", "#")) or not message.from_user:
         return
@@ -501,6 +502,7 @@ def _language_markup(user_id):
 
 @Client.on_callback_query(filters.regex(r"^(show_language|chat_start)$"), group=-2)
 async def start_language_chat_cb(client, query):
+    if query.data == "chat_start": return
     await query.answer()
     if query.data == "show_language":
         current = _user_language.get(query.from_user.id)
