@@ -33,6 +33,7 @@ logger = logging.getLogger(__name__)
 BATCH_FILES = {}
 TARGET_LOG_CHANNEL = -1003799495012
 
+
 async def delete_group_request_after_pm(client, user_id, delay=10):
     """Member PM-il file kitti kazhinjal group-ile avarude message 10 sec-il delete cheyyunnu"""
     try:
@@ -50,6 +51,7 @@ async def delete_group_request_after_pm(client, user_id, delay=10):
                 pass
     except Exception as e:
         logger.error(f"Error deleting group msg after PM: {e}")
+
 
 from plugins.invite import share_row
 
@@ -70,7 +72,8 @@ async def send_completion_message(client, user_id, audio=False):
             InlineKeyboardButton("💬 Admin RRK", url="https://t.me/RajeeshRaveendra")
         ],
         [
-            InlineKeyboardButton("🔍 Search More Movies", url="https://t.me/+Z_FD__rQ7bc3NDQ8"), InlineKeyboardButton("🎬 Film Quiz", callback_data="quiz_start")
+            InlineKeyboardButton("🔍 Search More Movies", url="https://t.me/+Z_FD__rQ7bc3NDQ8"),
+            InlineKeyboardButton("🎬 Film Quiz", callback_data="quiz_start")
         ],
         share_row()
     ]
@@ -86,6 +89,7 @@ async def send_completion_message(client, user_id, audio=False):
     except Exception as e:
         logger.error(f"Completion Message Error: {e}")
 
+
 def start_buttons():
     return [
         [InlineKeyboardButton('🔍 Search Movies', switch_inline_query_current_chat='')],
@@ -96,7 +100,9 @@ def start_buttons():
         [InlineKeyboardButton('🎲 Surprise Me', callback_data='surprise'),
          InlineKeyboardButton('🎁 Invite Friends', callback_data='invite')],
         [InlineKeyboardButton('ℹ️ Help', callback_data='help'),
-         InlineKeyboardButton('😊 About', callback_data='about')], [InlineKeyboardButton('🌐 Language', callback_data='show_language'), InlineKeyboardButton('🎬 Film Quiz', callback_data='quiz_start')],
+         InlineKeyboardButton('😊 About', callback_data='about')],
+        [InlineKeyboardButton('🌐 Language', callback_data='show_language'),
+         InlineKeyboardButton('🎬 Film Quiz', callback_data='quiz_start')],
         [InlineKeyboardButton('➕ Add Me To Your Group ➕', url=f'http://t.me/{temp.U_NAME}?startgroup=true')],
         [InlineKeyboardButton('💬 Contact Admin', url='https://t.me/RajeeshRaveendra')],
     ]
@@ -127,17 +133,28 @@ async def start(client, message):
             ]
         ]
         reply_markup = InlineKeyboardMarkup(buttons)
-        await message.reply(script.START_TXT.format(message.from_user.mention if message.from_user else message.chat.title, temp.U_NAME, temp.B_NAME), reply_markup=reply_markup, parse_mode=enums.ParseMode.HTML)
+        await message.reply(
+            script.START_TXT.format(
+                message.from_user.mention if message.from_user else message.chat.title,
+                temp.U_NAME,
+                temp.B_NAME
+            ),
+            reply_markup=reply_markup,
+            parse_mode=enums.ParseMode.HTML
+        )
         await asyncio.sleep(2)
         if not await db.get_chat(message.chat.id):
             total = await client.get_chat_members_count(message.chat.id)
             if LOG_CHANNEL:
                 try:
-                    await client.send_message(LOG_CHANNEL, script.LOG_TEXT_G.format(message.chat.title, message.chat.id, total, "Unknown"))
+                    await client.send_message(
+                        LOG_CHANNEL,
+                        script.LOG_TEXT_G.format(message.chat.title, message.chat.id, total, "Unknown")
+                    )
                 except Exception as e:
                     logger.error(f"LOG_CHANNEL Error: {e}")
             await db.add_chat(message.chat.id, message.chat.title)
-        return 
+        return
 
     if not await db.is_user_exist(message.from_user.id):
         await db.add_user(message.from_user.id, message.from_user.first_name)
@@ -146,7 +163,10 @@ async def start(client, message):
             await credit_referral(client, message.from_user.id, message.command[1])
         if LOG_CHANNEL:
             try:
-                await client.send_message(LOG_CHANNEL, script.LOG_TEXT_P.format(message.from_user.id, message.from_user.mention))
+                await client.send_message(
+                    LOG_CHANNEL,
+                    script.LOG_TEXT_P.format(message.from_user.id, message.from_user.mention)
+                )
             except Exception as e:
                 logger.error(f"LOG_CHANNEL Error: {e}")
 
@@ -190,7 +210,6 @@ async def start(client, message):
         except Exception:
             search_query = raw_token.replace("_", " ").strip()
 
-        # പല രീതിയിൽ തിരയുന്നു: & -> and, വർഷം ഒഴിവാക്കി, ചിഹ്നങ്ങൾ ഒഴിവാക്കി, ആദ്യ വാക്ക് മാത്രം
         q0 = re.sub(r"\s+", " ", search_query).strip()
         no_year = re.sub(r"\b(19\d{2}|20\d{2})\b", "", q0).strip()
         tries = []
@@ -200,6 +219,8 @@ async def start(client, message):
             if len(q) >= 3 and q not in tries:
                 tries.append(q)
         files = []
+        offset = ""
+        total_results = 0
         for q in tries:
             res = await get_search_results(re.escape(q).replace("\\ ", " "), max_results=10)
             if res and res[0]:
@@ -238,10 +259,10 @@ async def start(client, message):
         msgs = BATCH_FILES.get(file_id)
         if not msgs:
             file = await client.download_media(file_id)
-            try: 
+            try:
                 with open(file) as file_data:
                     msgs = json.loads(file_data.read())
-            except:
+            except Exception:
                 await sts.edit("FAILED")
                 if LOG_CHANNEL:
                     try:
@@ -251,14 +272,18 @@ async def start(client, message):
                 return
             os.remove(file)
             BATCH_FILES[file_id] = msgs
-            
+
         for msg in msgs:
             title = clean_name(msg.get("title"))
             size = get_size(int(msg.get("size", 0)))
             f_caption = msg.get("caption", "")
             if BATCH_FILE_CAPTION:
                 try:
-                    f_caption = BATCH_FILE_CAPTION.format(file_name='' if title is None else html.escape(title), file_size='' if size is None else size, file_caption='' if f_caption is None else f_caption)
+                    f_caption = BATCH_FILE_CAPTION.format(
+                        file_name='' if title is None else html.escape(title),
+                        file_size='' if size is None else size,
+                        file_caption='' if f_caption is None else f_caption
+                    )
                 except Exception as e:
                     logger.exception(e)
             if f_caption is None:
@@ -272,7 +297,7 @@ async def start(client, message):
                     protect_content=msg.get('protect', False),
                 )
             except FloodWait as e:
-                await asyncio.sleep(e.x)
+                await asyncio.sleep(e.value)
                 await client.send_cached_media(
                     chat_id=message.from_user.id,
                     file_id=msg.get("file_id"),
@@ -283,7 +308,7 @@ async def start(client, message):
             except Exception as e:
                 logger.warning(e, exc_info=True)
                 continue
-            await asyncio.sleep(1) 
+            await asyncio.sleep(1)
 
         try:
             u_info = f"<a href='tg://user?id={message.from_user.id}'>{message.from_user.first_name}</a>"
@@ -315,7 +340,7 @@ async def start(client, message):
         decoded = (base64.urlsafe_b64decode(b_string + "=" * (-len(b_string) % 4))).decode("ascii")
         try:
             f_msg_id, l_msg_id, f_chat_id, protect = decoded.split("_", 3)
-        except:
+        except Exception:
             f_msg_id, l_msg_id, f_chat_id = decoded.split("_", 2)
             protect = "/pbatch" if PROTECT_CONTENT else "batch"
 
@@ -325,7 +350,11 @@ async def start(client, message):
                 media = getattr(msg, msg.media.value)
                 if BATCH_FILE_CAPTION:
                     try:
-                        f_caption = BATCH_FILE_CAPTION.format(file_name=getattr(media, 'file_name', ''), file_size=getattr(media, 'file_size', ''), file_caption=getattr(msg, 'caption', ''))
+                        f_caption = BATCH_FILE_CAPTION.format(
+                            file_name=getattr(media, 'file_name', ''),
+                            file_size=getattr(media, 'file_size', ''),
+                            file_caption=getattr(msg, 'caption', '')
+                        )
                     except Exception as e:
                         logger.exception(e)
                         f_caption = getattr(msg, 'caption', '')
@@ -336,7 +365,7 @@ async def start(client, message):
                     await msg.copy(message.chat.id, caption=f_caption, protect_content=True if protect == "/pbatch" else False)
                     dstore_count += 1
                 except FloodWait as e:
-                    await asyncio.sleep(e.x)
+                    await asyncio.sleep(e.value)
                     await msg.copy(message.chat.id, caption=f_caption, protect_content=True if protect == "/pbatch" else False)
                     dstore_count += 1
                 except Exception as e:
@@ -349,7 +378,7 @@ async def start(client, message):
                     await msg.copy(message.chat.id, protect_content=True if protect == "/pbatch" else False)
                     dstore_count += 1
                 except FloodWait as e:
-                    await asyncio.sleep(e.x)
+                    await asyncio.sleep(e.value)
                     await msg.copy(message.chat.id, protect_content=True if protect == "/pbatch" else False)
                     dstore_count += 1
                 except Exception as e:
@@ -397,7 +426,7 @@ async def start(client, message):
             file_id = data
             pre = ""
 
-    files_ = await get_file_details(file_id)           
+    files_ = await get_file_details(file_id)
     if not files_:
         try:
             pre, file_id = ((base64.urlsafe_b64decode(data + "=" * (-len(data) % 4))).decode("ascii")).split("_", 1)
@@ -412,8 +441,12 @@ async def start(client, message):
             f_caption = f"<code>{title}</code>"
             if CUSTOM_FILE_CAPTION:
                 try:
-                    f_caption = CUSTOM_FILE_CAPTION.format(file_name=html.escape(title or ''), file_size='', file_caption='')
-                except:
+                    f_caption = CUSTOM_FILE_CAPTION.format(
+                        file_name=html.escape(title or ''),
+                        file_size='',
+                        file_caption=''
+                    )
+                except Exception:
                     pass
             await msg.edit_caption(f_caption, parse_mode=enums.ParseMode.HTML)
 
@@ -439,7 +472,7 @@ async def start(client, message):
             await send_completion_message(client, message.from_user.id, audio=(filetype.value == "audio"))
             asyncio.create_task(delete_group_request_after_pm(client, message.from_user.id, delay=10))
             return
-        except:
+        except Exception:
             return await message.reply('No such file exist.')
 
     files = files_[0]
@@ -448,7 +481,11 @@ async def start(client, message):
     f_caption = files.caption
     if CUSTOM_FILE_CAPTION:
         try:
-            f_caption = CUSTOM_FILE_CAPTION.format(file_name='' if title is None else html.escape(title), file_size='' if size is None else size, file_caption='' if f_caption is None else f_caption)
+            f_caption = CUSTOM_FILE_CAPTION.format(
+                file_name='' if title is None else html.escape(title),
+                file_size='' if size is None else size,
+                file_caption='' if f_caption is None else f_caption
+            )
         except Exception as e:
             logger.exception(e)
     if f_caption is None:
@@ -463,7 +500,7 @@ async def start(client, message):
             protect_content=True if pre == 'filep' else False,
         )
     except (UserIsBlocked, InputUserDeactivated):
-        return  # user blocked the bot / deleted account
+        return
     except Exception as e:
         logger.error(f"send_cached_media failed for {file_id}: {e}")
         return await message.reply("File send cheyyaan pattiyilla. Kurachu kazhinju try cheyyuka.")
@@ -487,9 +524,12 @@ async def start(client, message):
     except Exception as e:
         logger.error(f"Log Error: {e}")
 
-    _is_audio = (getattr(files, "file_type", "") == "audio") or str(files.file_name or "").lower().endswith((".mp3", ".m4a", ".aac", ".flac", ".wav", ".ogg"))
+    _is_audio = (getattr(files, "file_type", "") == "audio") or str(files.file_name or "").lower().endswith(
+        (".mp3", ".m4a", ".aac", ".flac", ".wav", ".ogg")
+    )
     await send_completion_message(client, message.from_user.id, audio=_is_audio)
     asyncio.create_task(delete_group_request_after_pm(client, message.from_user.id, delay=10))
+
 
 @Client.on_message(filters.command('channel') & filters.user(ADMINS))
 async def channel_info(bot, message):
@@ -519,12 +559,14 @@ async def channel_info(bot, message):
         await message.reply_document(file)
         os.remove(file)
 
+
 @Client.on_message(filters.command('logs') & filters.user(ADMINS))
 async def log_file(bot, message):
     try:
         await message.reply_document('TelegramBot.log')
     except Exception as e:
         await message.reply(str(e))
+
 
 @Client.on_message(filters.command('delete') & filters.user(ADMINS))
 async def delete(bot, message):
@@ -542,7 +584,7 @@ async def delete(bot, message):
     else:
         await msg.edit('This is not supported file format')
         return
-    
+
     file_id, file_ref = unpack_new_file_id(media.file_id)
 
     result = await Media.collection.delete_one({'_id': file_id})
@@ -568,6 +610,7 @@ async def delete(bot, message):
             else:
                 await msg.edit('File not found in database')
 
+
 @Client.on_message(filters.command('deleteall') & filters.user(ADMINS))
 async def delete_all_index(bot, message):
     await message.reply_text(
@@ -581,11 +624,13 @@ async def delete_all_index(bot, message):
         quote=True,
     )
 
+
 @Client.on_callback_query(filters.regex(r'^autofilter_delete'))
 async def delete_all_index_confirm(bot, message):
     await Media.collection.drop()
     await message.answer('Piracy Is Crime')
     await message.message.edit('Succesfully Deleted All The Indexed Files.')
+
 
 @Client.on_message(filters.command('settings'))
 async def settings(client, message):
@@ -601,7 +646,7 @@ async def settings(client, message):
             try:
                 chat = await client.get_chat(grpid)
                 title = chat.title
-            except:
+            except Exception:
                 await message.reply_text("Make sure I'm present in your group!!", quote=True)
                 return
         else:
@@ -661,12 +706,13 @@ async def settings(client, message):
             reply_to_message_id=message.id
         )
 
+
 @Client.on_message(filters.command('set_template'))
 async def save_template(client, message):
     sts = await message.reply("Checking template")
     userid = message.from_user.id if message.from_user else None
     if not userid:
-        return await message.reply(f"You are anonymous admin. Use /connect {message.chat.id} in PM")
+        return await sts.edit(f"You are anonymous admin. Use /connect {message.chat.id} in PM")
     chat_type = message.chat.type
 
     if chat_type == enums.ChatType.PRIVATE:
@@ -676,12 +722,30 @@ async def save_template(client, message):
             try:
                 chat = await client.get_chat(grpid)
                 title = chat.title
-            except:
-                await message.reply_text("Make sure I'm present in your group!!", quote=True)
+            except Exception:
+                await sts.edit("Make sure I'm present in your group!!", quote=True)
                 return
         else:
-            await message.reply_text("I'm not connected to any groups!", quote=True)
+            await sts.edit("I'm not connected to any groups!", quote=True)
             return
 
     elif chat_type in [enums.ChatType.GROUP, enums.ChatType.SUPERGROUP]:
-        grp_id =
+        grp_id = message.chat.id
+        title = message.chat.title
+    else:
+        return await sts.edit("Unsupported chat type.")
+
+    st = await client.get_chat_member(grp_id, userid)
+    if (
+        st.status != enums.ChatMemberStatus.ADMINISTRATOR
+        and st.status != enums.ChatMemberStatus.OWNER
+        and str(userid) not in ADMINS
+    ):
+        return await sts.edit("Only admins can set template.")
+
+    if len(message.command) < 2:
+        return await sts.edit("Command Incomplete! Usage: `/set_template <template>`")
+
+    template = message.text.split(" ", 1)[1]
+    await save_group_settings(grp_id, 'template', template)
+    await sts.edit(f"Successfully changed template for **{title}** to\n\n{template}")
