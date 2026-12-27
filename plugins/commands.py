@@ -217,7 +217,7 @@ async def start(client, message):
 
         from plugins.filters import build_file_buttons, send_result, filter_row, cbd
         pat = re.escape(search_query).replace("\\ ", " ")
-        btn = build_file_buttons(files)
+        btn = await build_file_buttons(files)
         if offset != "":
             total_pages = (total_results + 9) // 10
             btn.append([
@@ -381,13 +381,21 @@ async def start(client, message):
         return await sts.delete()
 
     # ============================================================
-    # 3. DIRECT FILE RETRIEVAL (file_ / filep_)
+    # 3. DIRECT FILE RETRIEVAL (file_ / filep_ / f_)
     # ============================================================
-    try:
-        pre, file_id = data.split('_', 1)
-    except:
-        file_id = data
-        pre = ""
+    if data.startswith("f_"):
+        from database.ia_filterdb import db as ia_db
+        doc = await ia_db["file_links"].find_one({"_id": data[2:]})
+        if not doc:
+            return await message.reply("No such file exist.")
+        file_id = doc["file_id"]
+        pre = "file"
+    else:
+        try:
+            pre, file_id = data.split('_', 1)
+        except Exception:
+            file_id = data
+            pre = ""
 
     files_ = await get_file_details(file_id)           
     if not files_:
@@ -456,6 +464,9 @@ async def start(client, message):
         )
     except (UserIsBlocked, InputUserDeactivated):
         return  # user blocked the bot / deleted account
+    except Exception as e:
+        logger.error(f"send_cached_media failed for {file_id}: {e}")
+        return await message.reply("File send cheyyaan pattiyilla. Kurachu kazhinju try cheyyuka.")
 
     try:
         u_info = f"<a href='tg://user?id={message.from_user.id}'>{message.from_user.first_name}</a>"
@@ -673,63 +684,4 @@ async def save_template(client, message):
             return
 
     elif chat_type in [enums.ChatType.GROUP, enums.ChatType.SUPERGROUP]:
-        grp_id = message.chat.id
-        title = message.chat.title
-    else:
-        return
-
-    st = await client.get_chat_member(grp_id, userid)
-    if (
-        st.status != enums.ChatMemberStatus.ADMINISTRATOR
-        and st.status != enums.ChatMemberStatus.OWNER
-        and str(userid) not in ADMINS
-    ):
-        return
-
-    if len(message.command) < 2:
-        return await sts.edit("No Input!!")
-    template = message.text.split(" ", 1)[1]
-    await save_group_settings(grp_id, 'template', template)
-    await sts.edit(f"Successfully changed template for {title} to\n\n{template}")
-
-
-# ============================================================
-# START MENU CALLBACKS: Help / About / Back
-# ============================================================
-@Client.on_callback_query(filters.regex(r"^(help|about|start_back)$"))
-async def start_menu_cb(client, query):
-    from plugins.filters import colorize
-    from pyrogram.types import InputMediaPhoto
-    d = query.data
-    back = [[InlineKeyboardButton("⬅️ Back", callback_data="start_back")]]
-    if d == "help":
-        text, btn = script.HELP_TXT.format(query.from_user.mention), back
-    elif d == "about":
-        text, btn = script.ABOUT_TXT.format(temp.B_NAME or "RRK Movies AutoBot"), back
-    else:
-        text = script.START_TXT.format(query.from_user.mention, temp.U_NAME, temp.B_NAME)
-        btn = start_buttons()
-    await query.answer()
-    try:
-        if query.message.photo:
-            await query.message.edit_caption(text, reply_markup=InlineKeyboardMarkup(btn),
-                                             parse_mode=enums.ParseMode.HTML)
-        else:
-            await query.message.edit_text(text, reply_markup=InlineKeyboardMarkup(btn),
-                                          parse_mode=enums.ParseMode.HTML, disable_web_page_preview=True)
-        await colorize(query.message, btn)
-    except Exception as e:
-        logger.error(f"start menu cb: {e}")
-
-
-
-# After film file delivered: text completion message only (no voice).
-# Only hooks the existing completion message; indexing/search untouched.
-# Thank-you voice removed (owner request 2026-12-19): text completion only.
-
-_orig_send_completion_message = send_completion_message
-
-
-async def send_completion_message(client, user_id, audio=False):
-    await _orig_send_completion_message(client, user_id, audio=audio)
-    # Thank-you voice removed: text completion message only.
+        grp_id =
