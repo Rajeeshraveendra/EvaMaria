@@ -7,17 +7,17 @@ import urllib.request
 import urllib.parse
 import os
 import hashlib
+import time
 from pyrogram import filters, Client, enums
 from pyrogram.errors import FloodWait
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery
-from database.ia_filterdb import get_search_results, get_file_details
+from database.ia_filterdb import get_search_results, get_file_details, db
 from database.connections_mdb import active_connection
 from utils import get_settings, get_size, is_subscribed, save_group_settings, temp
 from info import BOT_TOKEN, ADMINS, AUTH_CHANNEL, CUSTOM_FILE_CAPTION, PICS, LOG_CHANNEL
 from plugins.requests_notify import add_request
 from plugins.auto_post import extract_movie_info, get_imdb_details, lang_hint_from_name, fetch_json, prepare_hd_poster_with_logo
-from database.ia_filterdb import db
-import time
+
 IMDB_DB = db["imdb_cache"]   # restart kazhinjalum poster/details vegam varaan
 FILE_LINKS_DB = db["file_links"]
 
@@ -311,7 +311,7 @@ async def send_result(message, query, files, total_results, btn):
     text = details_block(info) + result_header(query, total_results)
     iid = (info or {}).get("imdb_id")
     if iid and not any(getattr(b, "callback_data", "") and str(b.callback_data).startswith("similar#") for r in btn for b in r):
-        btn.append([InlineKeyboardButton("🎬 Similar Movies", callback_data=f"similar#{iid}")])
+        btn.append([InlineKeyboardButton("🎬 Similar Movies", callback_data=cbd("similar#", iid))])
     markup = InlineKeyboardMarkup(btn)
     poster = (info or {}).get("poster")
     if poster and len(text) <= 1024:
@@ -569,10 +569,10 @@ async def give_filter(client, message):
             reply_markup=InlineKeyboardMarkup(btn),
             parse_mode=enums.ParseMode.HTML
         )
-        
+
         if is_group:
             asyncio.create_task(safe_delete_messages(client, message.chat.id, [message.id, err_msg.id], delay=60))
-        
+
         message.stop_propagation()
         return
 
@@ -623,7 +623,7 @@ async def give_filter(client, message):
 async def spelling_click_handler(client, query: CallbackQuery):
     movie_name = query.data.split("#", 1)[1]
     files, offset, total_results = await get_search_results(movie_name, max_results=10)
-    
+
     # 1. Database-il file illenkil Adminu request ayakkunnu
     if not files:
         user = query.from_user
@@ -660,7 +660,7 @@ async def spelling_click_handler(client, query: CallbackQuery):
             f"✅ <b>താങ്കളുടെ റിക്വസ്റ്റ് അഡ്മിന് വിജയകരമായി അയച്ചിട്ടുണ്ട്. ഉടൻ അപ്‌ലോഡ് ചെയ്യുന്നതാണ്!</b>\n"
             f"<i>Your request has been forwarded to the admin. It will be uploaded soon!</i>"
         )
-        
+
         btn = [[
             InlineKeyboardButton("📢 Updates Channel", url="https://t.me/+Z_FD__rQ7bc3NDQ8")
         ]]
