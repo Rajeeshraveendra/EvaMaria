@@ -6,6 +6,7 @@ import json
 import urllib.request
 import urllib.parse
 import os
+import hashlib
 from pyrogram import filters, Client, enums
 from pyrogram.errors import FloodWait
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery
@@ -18,6 +19,15 @@ from plugins.auto_post import extract_movie_info, get_imdb_details, lang_hint_fr
 from database.ia_filterdb import db
 import time
 IMDB_DB = db["imdb_cache"]   # restart kazhinjalum poster/details vegam varaan
+FILE_LINKS_DB = db["file_links"]
+
+async def file_btn_url(file_id):
+    raw = f"file_{file_id}"
+    if len(raw) <= 64:
+        return f"https://t.me/{temp.U_NAME}?start={raw}"
+    tok = hashlib.sha1(file_id.encode()).hexdigest()[:16]
+    await FILE_LINKS_DB.update_one({"_id": tok}, {"$set": {"file_id": file_id}}, upsert=True)
+    return f"https://t.me/{temp.U_NAME}?start=f_{tok}"
 
 logger = logging.getLogger(__name__)
 
@@ -149,12 +159,12 @@ def btn_name(raw_name):
     return n or (raw_name or '')
 
 
-def build_file_buttons(files):
+async def build_file_buttons(files):
     btn = []
     for file in files:
         fire = "🔥 " if re.search(r"(?i)1080p|2160p|\b4k\b", file.file_name or "") else ""
         label = f"{fire}《{get_size(file.file_size)}》 {btn_name(file.file_name)}"
-        btn.append([InlineKeyboardButton(label, url=f"https://t.me/{temp.U_NAME}?start=file_{file.file_id}")])
+        btn.append([InlineKeyboardButton(label, url=await file_btn_url(file.file_id))])
     return btn
 
 
@@ -445,6 +455,11 @@ async def give_filter(client, message):
         return
 
     text = message.text.strip()
+
+    # ടെലിഗ്രാം ലിങ്കുകൾ സിനിമയുടെ പേരായി തിരയാതിരിക്കാൻ
+    if re.search(r"(https?://)?(t\.me|telegram\.me|telegram\.dog)/\S+", text, re.I):
+        return
+
     user = message.from_user
     if not user:
         return
@@ -511,7 +526,7 @@ async def give_filter(client, message):
         if suggestions:
             btn = []
             for mov in suggestions:
-                btn.append([InlineKeyboardButton(f"🎬 {mov}", callback_data=f"spolling#{mov}")])
+                btn.append([InlineKeyboardButton(f"🎬 {mov}", callback_data=cbd("spolling#", mov))])
 
             suggest_text = (
                 f"👋 <b>ഹലോ {user_mention} 🙏,</b>\n\n"
@@ -576,7 +591,7 @@ async def give_filter(client, message):
         asyncio.create_task(record_search(text))
     except Exception:
         pass
-    btn = build_file_buttons(files)
+    btn = await build_file_buttons(files)
 
     if offset != "":
         total_pages = (total_results + 9) // 10
@@ -657,13 +672,13 @@ async def spelling_click_handler(client, query: CallbackQuery):
         )
 
     # 2. File undenkil list cheyyunnu
-    btn = build_file_buttons(files)
+    btn = await build_file_buttons(files)
 
     if offset != "":
         total_pages = (total_results + 9) // 10
         btn.append([
             InlineKeyboardButton(f"📚 Page 1/{total_pages}", callback_data="pages_info"),
-            InlineKeyboardButton("Next ⏩", callback_data=f"next_{movie_name}_{offset}_1")
+            InlineKeyboardButton("Next ⏩", callback_data=cbd("next_", movie_name, f"_{offset}_1"))
         ])
 
     info = await get_search_details(movie_name, files)
@@ -700,7 +715,7 @@ async def next_page_handler(client, query: CallbackQuery):
     total_pages = (total_results + 9) // 10
     new_page = curr_page + 1
 
-    btn = build_file_buttons(files)
+    btn = await build_file_buttons(files)
 
     page_btns = []
     prev_offset = max(0, int(offset) - 10)
@@ -790,7 +805,7 @@ async def filter_select(client, query: CallbackQuery):
     if not files:
         return await query.answer(f"❌ {label} ഫയലുകൾ ഇല്ല / No {label} files found!", show_alert=True)
 
-    btn = build_file_buttons(files)
+    btn = await build_file_buttons(files)
     if offset != "":
         total_pages = (total_results + 9) // 10
         btn.append([
