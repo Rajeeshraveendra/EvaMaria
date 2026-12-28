@@ -127,6 +127,55 @@ async def send_start_menu(message):
     await colorize(m, btn)
 
 
+def _priya_name(user):
+    _first = (getattr(user, 'first_name', None) or '').strip()
+    return html.escape(_first) if _first else 'സുഹൃത്തേ'
+
+
+@Client.on_callback_query(filters.regex(r'^(help|about|start_back)$'))
+async def help_about_back_cb(client, query):
+    from plugins.filters import colorize
+    await query.answer()
+    if not query.message:
+        return
+    _name = _priya_name(query.from_user)
+    if query.data == 'help':
+        text = (
+            f"പ്രിയ {_name}, RRK Movies Bot സഹായം 🤗\n\n"
+            "🎬 Film Quiz കളിക്കാൻ /quiz അമർത്തൂ\n"
+            "🏆 Score കാണാൻ /score\n"
+            "🌐 Language മാറ്റാൻ താഴെയുള്ള Language button\n"
+            "🔥 Trending കാണാൻ Trending button\n"
+            "🎁 സുഹൃത്തുക്കളെ ക്ഷണിക്കാൻ Invite Friends button"
+        )
+        btn = [[InlineKeyboardButton('🎬 Film Quiz', callback_data='quiz_start'),
+                InlineKeyboardButton('⬅️ Back', callback_data='start_back')]]
+    elif query.data == 'about':
+        text = (
+            f"പ്രിയ {_name}, ഇത് RRK Movies Bot ആണ് 🎬\n\n"
+            "നിങ്ങൾ വന്നതിൽ വലിയ സന്തോഷം 🤗\n"
+            "Film quiz-ഉം movie വിവരങ്ങളും ഇവിടെ കിട്ടും."
+        )
+        btn = [[InlineKeyboardButton('🎬 Film Quiz', callback_data='quiz_start'),
+                InlineKeyboardButton('⬅️ Back', callback_data='start_back')]]
+    else:
+        text = (
+            f"പ്രിയ {_name}, RRK Movies Bot-ലേക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം! 🎬\n"
+            "നിങ്ങൾ വന്നതിൽ വലിയ സന്തോഷം.\n"
+            "Film quiz കളിക്കാൻ /quiz അമർത്തൂ."
+        )
+        btn = start_buttons()
+    markup = InlineKeyboardMarkup(btn)
+    try:
+        if query.message.photo:
+            m = await query.message.edit_caption(text, reply_markup=markup, parse_mode=enums.ParseMode.HTML)
+        else:
+            m = await query.message.edit_text(text, reply_markup=markup, parse_mode=enums.ParseMode.HTML)
+    except Exception:
+        m = await query.message.reply_text(text, reply_markup=markup, parse_mode=enums.ParseMode.HTML)
+    await colorize(m, btn)
+
+
 @Client.on_message(filters.command("start") & filters.incoming)
 async def start(client, message):
     if message.chat.type in [enums.ChatType.GROUP, enums.ChatType.SUPERGROUP]:
