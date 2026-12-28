@@ -1113,20 +1113,22 @@ async def quiz_cb(client, query):
     try:
         choice = st['options'][int(query.data.split(':')[1])]
     except Exception:
-        await query.answer('അയ്യോ, അതല്ല സുഹൃത്തേ 😅 അടുത്ത ചോദ്യത്തിൽ നോക്കാം, കാത്തിരിക്കൂ കാണാം!', show_alert=True)
+        _wname = _quiz_name(query.from_user)
+        await query.answer('പ്രിയ ' + _wname + ', സാരമില്ല, ഉത്തരം തെറ്റിപ്പോയി 😊\nഅടുത്ത ചോദ്യത്തിൽ നന്നായി ചെയ്യാം.', show_alert=True)
         raise StopPropagation
     if choice != st['answer']:
         _quiz_active.pop(chat_id, None)
-        await query.answer('അയ്യോ, അതല്ല സുഹൃത്തേ 😅 അടുത്ത ചോദ്യത്തിൽ നോക്കാം, കാത്തിരിക്കൂ കാണാം!', show_alert=True)
+        _wname = _quiz_name(query.from_user)
+        await query.answer('പ്രിയ ' + _wname + ', സാരമില്ല, ഉത്തരം തെറ്റിപ്പോയി 😊\nഅടുത്ത ചോദ്യത്തിൽ നന്നായി ചെയ്യാം.', show_alert=True)
         await _quiz_wrong_next(client, query, st)
         raise StopPropagation
     _quiz_active.pop(chat_id, None)
     name = _quiz_name(query.from_user)
     _quiz_add_point(uid, name)
     await _quiz_next(client, query.message)
-    await query.answer('അമ്പട കേമാ! 😎 ശരിയുത്തരം, ഒരു point കൂടി കിട്ടി സുഹൃത്തേ! 🏆')
+    await query.answer('പ്രിയ ' + name + ', വളരെ നന്നായി! ഉത്തരം ശരിയാണ് ✅\nഒരു point കൂടി കിട്ടി, അഭിനന്ദനങ്ങൾ!')
     try:
-        await query.message.edit_text('🎬 RRK Film Quiz\n\n❓ ' + st['question'] + '\n\n🏆 അമ്പട കേമാ! ' + name + ' ശരിയുത്തരം പറഞ്ഞു സുഹൃത്തേ! 😎\n✅ ശരിയുത്തരം: ' + st['answer'] + '\n⭐ ഒരു point കൂടി കിട്ടി! /score നോക്കൂ, അടുത്ത ചോദ്യത്തിന് /quiz 🎬')
+        await query.message.edit_text('🎬 RRK Film Quiz\n\n❓ ' + st['question'] + '\n\nപ്രിയ ' + name + ', വളരെ നന്നായി! ഉത്തരം ശരിയാണ് ✅\nഒരു point കൂടി കിട്ടി, അഭിനന്ദനങ്ങൾ!\n✅ ശരിയുത്തരം: ' + st['answer'])
     except Exception:
         pass
     raise StopPropagation
@@ -1173,8 +1175,9 @@ async def _quiz_next(client, message):
 
 async def _quiz_wrong_next(client, query, st):
     # Wrong answer: reveal the correct answer, then next question at once.
+    _wname = _quiz_name(query.from_user)
     try:
-        await query.message.edit_text('🎬 RRK Film Quiz\n\n❓ ' + st['question'] + '\n\n😅 അതല്ല സുഹൃത്തേ! ശരിയുത്തരം: ' + st['answer'] + '\n🎬 അടുത്ത ചോദ്യം ഇതാ!')
+        await query.message.edit_text('🎬 RRK Film Quiz\n\n❓ ' + st['question'] + '\n\nപ്രിയ ' + _wname + ', സാരമില്ല, ഉത്തരം തെറ്റിപ്പോയി 😊\nഅടുത്ത ചോദ്യത്തിൽ നന്നായി ചെയ്യാം.\n✅ ശരിയുത്തരം: ' + st['answer'] + '\n🎬 അടുത്ത ചോദ്യം ഇതാ!')
     except Exception:
         pass
     await _quiz_next(client, query.message)
