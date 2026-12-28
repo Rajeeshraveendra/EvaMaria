@@ -111,7 +111,13 @@ def start_buttons():
 async def send_start_menu(message):
     from plugins.filters import colorize
     btn = start_buttons()
-    caption = script.START_TXT.format(message.from_user.mention, temp.U_NAME, temp.B_NAME)
+    _first = (getattr(message.from_user, 'first_name', None) or '').strip()
+    _name = html.escape(_first) if _first else 'സുഹൃത്തേ'
+    caption = (
+        f"പ്രിയ {_name}, RRK Movies Bot-ലേക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം! 🎬\n"
+        "നിങ്ങൾ വന്നതിൽ വലിയ സന്തോഷം.\n"
+        "Film quiz കളിക്കാൻ /quiz അമർത്തൂ."
+    )
     m = await message.reply_photo(
         photo=random.choice(PICS),
         caption=caption,
